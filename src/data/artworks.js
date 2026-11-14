@@ -977,6 +977,54 @@ const artworks = [
     src: process.env.PUBLIC_URL + "/imgs/cars/valhalla.png",
     title: "valhalla",
     category: "cars",
+  },
+  {
+    id: 164,
+    src: process.env.PUBLIC_URL + "/imgs/animals/Untitled_design_11S4IZ81tN9fqzGoT3pzlMft10l2ioKfh.png",
+    title: "Untitled design",
+    category: "animals",
+  },
+  {
+    id: 165,
+    src: process.env.PUBLIC_URL + "/imgs/animals/Untitled_design_1rLfE778nBo2DYAJXdjV9tMSSf3ac4s-8.png",
+    title: "Untitled design",
+    category: "animals",
+  },
+  {
+    id: 166,
+    src: process.env.PUBLIC_URL + "/imgs/animals/Untitled_design_1FR-HdLoy7EnDGYJXuxpNBT81lwOt02la.png",
+    title: "Untitled design",
+    category: "animals",
+  },
+  {
+    id: 167,
+    src: process.env.PUBLIC_URL + "/imgs/animals/Untitled_design_1qy_ofMQjxj_gQBCeDkLdbigRy6wfqUDd.png",
+    title: "Untitled design",
+    category: "animals",
+  },
+  {
+    id: 168,
+    src: process.env.PUBLIC_URL + "/imgs/animals/Untitled_design_1zc0oKOt6LmLj0U46szesPfeZPoTD0ogm.png",
+    title: "Untitled design",
+    category: "animals",
+  },
+  {
+    id: 169,
+    src: process.env.PUBLIC_URL + "/imgs/animals/Untitled_design_1j0zxI0rp0hcdqCXyWtAeHzJxgnV4TGLt.png",
+    title: "Untitled design",
+    category: "animals",
+  },
+  {
+    id: 170,
+    src: process.env.PUBLIC_URL + "/imgs/animals/Untitled_design_1uATsnWeJVTBeIOEd3WoMWU8sm3lICYiW.png",
+    title: "Untitled design",
+    category: "animals",
+  },
+  {
+    id: 171,
+    src: process.env.PUBLIC_URL + "/imgs/animals/IMG_0418.HEIC",
+    title: "IMG_0418",
+    category: "animals",
   }];
 
 export default artworks;
