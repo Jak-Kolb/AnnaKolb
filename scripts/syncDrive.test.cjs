@@ -282,12 +282,12 @@ test('a HEIC that replaces a removed JPG of the same name shows the new picture'
   await assertCleanJpg(s.read('houses/X_id2.jpg'), 10, 10);
 });
 
-test('a HEIC an earlier sync saved under a .jpg name is converted, once', async (t) => {
+test('a HEIC an earlier sync saved under a .jpg name is converted where it is, once', async (t) => {
   const s = site(t);
   const bytes = fakeHeic(await jpeg());
   s.local('cars/car.jpg', bytes);
   const drive = { cars: [s.file('car.jpg', bytes)] };
-  s.sync(drive);
+  assert.deepStrictEqual(s.sync(drive).downloads, []);
   await assertCleanJpg(s.read('cars/car.jpg'), 40, 20);
   assert.deepStrictEqual(s.sync(drive).downloads, []);
 });
@@ -315,6 +315,16 @@ test('a new file that fails does not take the picture of an older one with its n
   s.sync({ houses: [first] });
   const result = s.sync({ houses: [first, s.file('X.jpg', await jpeg(10, 10), { breaks: true })] });
   assert.deepStrictEqual(result.artworks, [['houses/X_id1.jpg', 'X']]);
+});
+
+test('two HEICs of one name that both fail keep their own older copies', async (t) => {
+  const s = site(t);
+  const [one, two] = [fakeHeic(await jpeg(10, 10)), fakeHeic(await jpeg(20, 20))];
+  s.local('houses/X_id1.HEIC', one);
+  s.local('houses/X_id2.HEIC', two);
+  const result = s.sync({ houses: [s.file('X.HEIC', brokenHeic()), s.file('X.HEIC', brokenHeic())] });
+  assert.deepStrictEqual(result.artworks, [['houses/X_id1.HEIC', 'X'], ['houses/X_id2.HEIC', 'X']]);
+  assert.ok(s.read('houses/X_id1.HEIC').equals(one) && s.read('houses/X_id2.HEIC').equals(two));
 });
 
 test('the colour profile of a phone photo is applied, not dropped', async () => {

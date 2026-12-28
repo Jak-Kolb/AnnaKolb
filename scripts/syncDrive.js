@@ -89,12 +89,14 @@ function withId(filename, id) {
 }
 
 // Downloads and, for phone photos, converts in a temporary folder, so that only a finished picture
-// ever appears at `destPath`.
+// ever appears at `destPath`. A file already there is a HEIC that an earlier sync saved as it came:
+// it is converted where it is, without downloading it again.
 async function savePicture(file, destPath) {
   const workDir = await fs.mkdtemp(path.join(os.tmpdir(), "drive-"));
   try {
     let ready = path.join(workDir, "download");
-    await downloadFile(file.id, ready);
+    if (fs.existsSync(destPath)) await fs.copy(destPath, ready);
+    else await downloadFile(file.id, ready);
 
     const renamed = jpgName(file.name) !== file.name;
     if (renamed || isHeic(await fs.readFile(ready))) {
@@ -108,38 +110,40 @@ async function savePicture(file, destPath) {
   }
 }
 
-// The name each file in a folder is saved under, decided before anything is written. A converted
-// photo always carries its Drive ID, so it is never mistaken for another file's picture.
+// The name each file in a folder is saved under, decided before anything is written.
 function planNames(files) {
+  const isPhonePhoto = (saved) => jpgName(saved) !== saved;
+  const all = files.map((file) => ({ file, saved: sanitizeFileName(file.name) }));
+  const others = all.filter(({ saved }) => !isPhonePhoto(saved));
+
+  // Phone photos are not counted: their own names always carry the Drive ID.
   const counts = new Map();
-  for (const file of files) {
-    const saved = sanitizeFileName(file.name);
-    counts.set(saved, (counts.get(saved) || 0) + 1);
+  for (const { saved } of others) counts.set(saved, (counts.get(saved) || 0) + 1);
+
+  const names = new Map();
+  for (const { file, saved } of others) {
+    let name = saved;
+    // If this filename is shared by multiple Drive files, append the Drive ID
+    // to ALL of them so the name is stable regardless of API return order
+    if (counts.get(saved) > 1) {
+      name = withId(saved, file.id);
+      console.log(
+        `Name collision: using "${name}" for Drive file "${file.name}" (${file.id})`
+      );
+    }
+    names.set(file, name);
   }
-  const needsId = (saved) => jpgName(saved) !== saved || counts.get(saved) > 1;
-  // Files that keep their own names come first; a name with an ID must not land on one of them.
-  const taken = new Set(
-    [...counts.keys()].filter((saved) => !needsId(saved)).map((saved) => saved.toLowerCase())
-  );
 
-  return new Map(
-    files.map((file) => {
-      const saved = sanitizeFileName(file.name);
-      if (!needsId(saved)) return [file, saved];
-
-      // If this filename is shared by multiple Drive files, append the Drive ID
-      // to ALL of them so the name is stable regardless of API return order
-      let name = withId(jpgName(saved), file.id);
-      while (taken.has(name.toLowerCase())) name = withId(name, file.id);
-      taken.add(name.toLowerCase());
-      if (counts.get(saved) > 1) {
-        console.log(
-          `Name collision: using "${name}" for Drive file "${file.name}" (${file.id})`
-        );
-      }
-      return [file, name];
-    })
-  );
+  // A converted photo is NAME_DRIVEID.jpg, so it never shares or takes over another file's path.
+  // Should some file already be called that, it gets the ID once more.
+  const taken = new Set([...names.values()].map((name) => name.toLowerCase()));
+  for (const { file, saved } of all.filter(({ saved }) => isPhonePhoto(saved))) {
+    let name = withId(jpgName(saved), file.id);
+    while (taken.has(name.toLowerCase())) name = withId(name, file.id);
+    names.set(file, name);
+    taken.add(name.toLowerCase());
+  }
+  return names;
 }
 
 // The copy an earlier run saved for this Drive file, if there is one. A name without the Drive ID
@@ -229,11 +233,14 @@ async function syncDriveToLocal() {
 
         const localFilePath = path.join(categoryDir, sanitizedFilename);
 
-        // Check if the file already exists locally (by Drive ID marker or exact match).
-        // A HEIC that an earlier sync saved as it came is fetched again and converted.
-        if (!fs.existsSync(localFilePath) || isHeicFile(localFilePath)) {
+        // Check if the file already exists locally (by Drive ID marker or exact match),
+        // and is not a HEIC saved as it came, which still needs converting.
+        const exists = fs.existsSync(localFilePath);
+        if (!exists || isHeicFile(localFilePath)) {
           console.log(
-            `Downloading ${file.name} to ${categoryName} as ${sanitizedFilename}...`
+            exists
+              ? `Converting ${sanitizedFilename} in ${categoryName}...`
+              : `Downloading ${file.name} to ${categoryName} as ${sanitizedFilename}...`
           );
           try {
             await savePicture(file, localFilePath);
