@@ -1,125 +1,46 @@
-.nl-form {
-  position: relative;
-  max-width: 400px;
-  margin: 0 auto;
-  background: #f6f6f6;
-  border-radius: 4px;
-  overflow: hidden;
-}
-
-.nl-form-photo {
-  display: block;
-  width: 100%;
-  height: auto;
-  aspect-ratio: 1;
-  object-fit: cover;
-  background: #e8e8e8;
-}
-
-.nl-form-body {
-  padding: 20px 20px 24px;
-}
-
-.nl-form-body h2,
-.nl-form-success h2 {
-  margin: 0 0 10px;
-  font-size: 1.75rem;
-  font-weight: 400;
-  color: #000;
-}
-
-.nl-form-body p,
+.nl-form > p,
 .nl-form-success p {
-  margin: 0 0 20px;
-  font-size: 0.95rem;
-  line-height: 1.5;
-  color: #000;
+  margin-bottom: 24px;
 }
 
-.nl-form-body form {
+.nl-form form {
   display: flex;
   flex-direction: column;
-  gap: 10px;
 }
 
-.nl-form-body input[type='email'],
-.nl-form-body input[type='text'] {
+.nl-form label {
+  margin-bottom: 6px;
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+.nl-form input[type='email'],
+.nl-form input[type='text'] {
   width: 100%;
-  box-sizing: border-box;
-  padding: 10px;
-  border: 1px solid #ccc;
-  border-radius: 4px;
-  font-size: 14px;
-  font-family: inherit;
-  color: #333;
-  background: #fff;
-}
-
-.nl-form-body input:focus {
-  outline: none;
-  border-color: #7873f5;
-}
-
-.nl-form-body button[type='submit'] {
-  width: 100%;
-  margin-top: 6px;
-  padding: 10px;
-  border: none;
-  border-radius: 4px;
-  background: #000;
-  color: #fff;
-  font-size: 14px;
-  font-weight: 700;
-  font-family: inherit;
-  cursor: pointer;
-}
-
-.nl-form-body button[type='submit']:hover,
-.nl-form-body button[type='submit']:focus-visible {
-  background: #333;
-  outline: none;
-}
-
-.nl-form-body button[type='submit']:disabled {
-  opacity: 0.7;
-  cursor: wait;
+  min-height: 48px;
+  margin-bottom: 20px;
+  padding: 10px 12px;
+  border: 1px solid var(--secondary);
+  border-radius: 0;
+  background: var(--paper);
+  font-size: max(16px, 1rem);
 }
 
 .nl-form-error {
-  margin: 0;
-  font-size: 0.9rem;
-  line-height: 1.4;
-  color: #b00020;
+  margin-top: 16px;
+  color: var(--error);
 }
 
-.nl-form-success {
-  padding: 2.5rem 1.5rem;
-  text-align: left;
+/* The result carries the same weight as the page heading. */
+.nl-form-success h2 {
+  margin-bottom: 16px;
+  font-size: clamp(2.625rem, 1.6rem + 4.2vw, 5.25rem);
+  line-height: 1.02;
 }
 
-.newsletter-btn {
-  display: inline-block;
-  background: linear-gradient(45deg, #ff6ef8, #7873f5);
-  color: #fff;
-  border: none;
-  padding: 0.85rem 1.6rem;
-  border-radius: 8px;
-  font-size: 1rem;
-  font-weight: 600;
-  font-family: inherit;
-  cursor: pointer;
-  text-decoration: none;
-  text-align: center;
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
-}
-
-.newsletter-btn:hover,
-.newsletter-btn:focus-visible {
-  transform: translateY(-2px);
-  box-shadow: 0 6px 12px rgba(120, 115, 245, 0.3);
-  outline: none;
-}
-
-.newsletter-btn:active {
-  transform: translateY(0);
+@media (min-width: 700px) {
+  .nl-form button[type='submit'] {
+    align-self: flex-start;
+    min-width: 12rem; /* "Signing up…" must not resize it */
+  }
 }

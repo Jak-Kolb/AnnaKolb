@@ -1,11 +1,53 @@
 .about-page {
-  max-width: 800px;
-  margin: 2em auto;
-  padding: 0 1em;
-  line-height: 1.6;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  column-gap: var(--gap);
 }
 
-.about-page h2 {
-  text-align: center;
-  margin-bottom: 1em;
+.about-page p {
+  max-width: 36em;
+  margin-bottom: 1.1em;
+}
+
+.about-figure {
+  margin: 8px 0 32px;
+}
+
+.about-contact {
+  justify-self: start;
+}
+
+/* The words keep a reading measure; the painting sits off to the right. */
+@media (min-width: 700px) {
+  .about-page {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    grid-template-rows: repeat(4, auto) 1fr;
+  }
+
+  .about-page > * {
+    grid-column: 1 / 4;
+  }
+
+  .about-page > .about-figure {
+    grid-column: 4 / -1;
+    grid-row: 1 / -1;
+    align-self: start;
+    margin: 0;
+    padding-top: clamp(32px, 6vw, 96px);
+  }
+}
+
+@media (min-width: 1024px) {
+  .about-page {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
+
+  .about-page > * {
+    grid-column: 1 / 7;
+  }
+
+  .about-page > .about-figure {
+    grid-column: 8 / -1;
+  }
 }

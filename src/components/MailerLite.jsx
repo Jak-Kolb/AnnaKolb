@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import './MailerLite.css';
 
@@ -22,11 +22,14 @@ function getSubscribedEmails() {
 
 function rememberEmail(email) {
   const emails = getSubscribedEmails();
-  if (!emails.includes(email)) {
+  if (emails.includes(email)) return;
+  try {
     localStorage.setItem(
       SUBSCRIBED_EMAILS_KEY,
       JSON.stringify([...emails, email])
     );
+  } catch {
+    // Storage is full or denied. The signup itself still went through.
   }
 }
 
@@ -119,6 +122,12 @@ export function MailerLiteForm() {
   const [status, setStatus] = useState('form');
   const [error, setError] = useState('');
   const lockRef = useRef(false);
+  const resultRef = useRef(null);
+
+  // The form and its focused button are gone, so move to what replaced them.
+  useEffect(() => {
+    if (status === 'success' || status === 'already') resultRef.current.focus();
+  }, [status]);
 
   const handleSubmit = async (event) => {
     event.preventDefault();
@@ -153,7 +162,7 @@ export function MailerLiteForm() {
     return (
       <div className="nl-form">
         <div className="nl-form-success">
-          <h2>
+          <h2 ref={resultRef} tabIndex={-1}>
             {status === 'already' ? "You're already signed up" : 'Thank you!'}
           </h2>
           <p>
@@ -168,59 +177,52 @@ export function MailerLiteForm() {
 
   return (
     <div className="nl-form">
-      <img
-        className="nl-form-photo"
-        src={process.env.PUBLIC_URL + '/imgs/newsletter-header.jpg'}
-        alt=""
-        width={800}
-        height={800}
-      />
-      <div className="nl-form-body">
-        <h2>Join my art newsletter</h2>
-        <p>
-          Sign up for my newsletter and be the first to know about my new
-          pieces, commission spots, and more.
-        </p>
-        <form onSubmit={handleSubmit}>
-          <input
-            aria-label="Email"
-            type="email"
-            name="fields[email]"
-            placeholder="Email"
-            autoComplete="email"
-            required
-          />
-          <input
-            aria-label="First name"
-            type="text"
-            name="fields[name]"
-            placeholder="First Name"
-            autoComplete="given-name"
-            required
-          />
-          <input
-            aria-label="Last name"
-            type="text"
-            name="fields[last_name]"
-            placeholder="Last name"
-            autoComplete="family-name"
-            required
-          />
-          <input type="hidden" name="ml-submit" value="1" />
-          <input type="hidden" name="anticsrf" value="true" />
-          {error ? <p className="nl-form-error">{error}</p> : null}
-          <button type="submit" disabled={status === 'submitting'}>
-            {status === 'submitting' ? 'Signing up…' : 'Sign Up'}
-          </button>
-        </form>
-      </div>
+      <p>
+        Sign up for my newsletter and be the first to know about my new
+        pieces, commission spots, and more.
+      </p>
+      <form onSubmit={handleSubmit}>
+        <label htmlFor="nl-email">Email</label>
+        <input
+          id="nl-email"
+          aria-label="Email"
+          type="email"
+          name="fields[email]"
+          autoComplete="email"
+          required
+        />
+        <label htmlFor="nl-first-name">First name</label>
+        <input
+          id="nl-first-name"
+          aria-label="First name"
+          type="text"
+          name="fields[name]"
+          autoComplete="given-name"
+          required
+        />
+        <label htmlFor="nl-last-name">Last name</label>
+        <input
+          id="nl-last-name"
+          aria-label="Last name"
+          type="text"
+          name="fields[last_name]"
+          autoComplete="family-name"
+          required
+        />
+        <input type="hidden" name="ml-submit" value="1" />
+        <input type="hidden" name="anticsrf" value="true" />
+        <button type="submit" className="solid-button" disabled={status === 'submitting'}>
+          {status === 'submitting' ? 'Signing up…' : 'Sign Up'}
+        </button>
+        {error ? <p className="nl-form-error" role="alert">{error}</p> : null}
+      </form>
     </div>
   );
 }
 
 export function MailerLitePopupButton({ children = 'Join the newsletter' }) {
   return (
-    <Link to="/newsletter" className="newsletter-btn">
+    <Link to="/newsletter" className="text-link newsletter-btn">
       {children}
     </Link>
   );
