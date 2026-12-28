@@ -2,25 +2,25 @@
 const artworks = [
   {
     id: 1,
-    src: process.env.PUBLIC_URL + "/imgs/houses/IMG_4873.HEIC",
+    src: process.env.PUBLIC_URL + "/imgs/houses/IMG_4873_1Ki9b0s_2rCJDRQhmCEuw65RFICuyZgB1.jpg",
     title: "IMG_4873",
     category: "houses",
   },
   {
     id: 2,
-    src: process.env.PUBLIC_URL + "/imgs/houses/IMG_4872.HEIC",
+    src: process.env.PUBLIC_URL + "/imgs/houses/IMG_4872_1EN3fVr6jqPo9bf3zHJSGJDDkfi0aDekl.jpg",
     title: "IMG_4872",
     category: "houses",
   },
   {
     id: 3,
-    src: process.env.PUBLIC_URL + "/imgs/houses/IMG_4886.HEIC",
+    src: process.env.PUBLIC_URL + "/imgs/houses/IMG_4886_1RAOg-d04WVHpbit5WN_HnXjdpeLCEQGX.jpg",
     title: "IMG_4886",
     category: "houses",
   },
   {
     id: 4,
-    src: process.env.PUBLIC_URL + "/imgs/houses/IMG_4852.HEIC",
+    src: process.env.PUBLIC_URL + "/imgs/houses/IMG_4852_1aI4rlQxvMBCOVu2ja5UdVYTTPpkUf3po.jpg",
     title: "IMG_4852",
     category: "houses",
   },
@@ -908,7 +908,7 @@ const artworks = [
   },
   {
     id: 152,
-    src: process.env.PUBLIC_URL + "/imgs/houses/IMG_7389.HEIC",
+    src: process.env.PUBLIC_URL + "/imgs/houses/IMG_7389_188eDRrsdDHIzKcwFQdUXniAD63k-ixBl.jpg",
     title: "IMG_7389",
     category: "houses",
   },
@@ -920,19 +920,19 @@ const artworks = [
   },
   {
     id: 154,
-    src: process.env.PUBLIC_URL + "/imgs/houses/IMG_2511.HEIC",
+    src: process.env.PUBLIC_URL + "/imgs/houses/IMG_2511_19WWFE9lKgqFVDdm31zVqkyUDkxt5pFDC.jpg",
     title: "IMG_2511",
     category: "houses",
   },
   {
     id: 155,
-    src: process.env.PUBLIC_URL + "/imgs/houses/IMG_7451.HEIC",
+    src: process.env.PUBLIC_URL + "/imgs/houses/IMG_7451_1mqPYyu1AUYeqRYBuyeTw_zdjXF9zCfnV.jpg",
     title: "IMG_7451",
     category: "houses",
   },
   {
     id: 156,
-    src: process.env.PUBLIC_URL + "/imgs/houses/IMG_7452.HEIC",
+    src: process.env.PUBLIC_URL + "/imgs/houses/IMG_7452_13KCirbuou_fNNlq07ksajN36B85RHm7W.jpg",
     title: "IMG_7452",
     category: "houses",
   },
@@ -950,7 +950,7 @@ const artworks = [
   },
   {
     id: 159,
-    src: process.env.PUBLIC_URL + "/imgs/houses/80317285451__38AB0CD8-1027-45CE-99BE-541ECDAF84A9.HEIC",
+    src: process.env.PUBLIC_URL + "/imgs/houses/80317285451__38AB0CD8-1027-45CE-99BE-541ECDAF84A9_1updzkEK3_wRPJ5Ji9-OTv-EQpgLdtcfy.jpg",
     title: "80317285451__38AB0CD8-1027-45CE-99BE-541ECDAF84A9",
     category: "houses",
   },
@@ -1022,7 +1022,7 @@ const artworks = [
   },
   {
     id: 171,
-    src: process.env.PUBLIC_URL + "/imgs/animals/IMG_0418.HEIC",
+    src: process.env.PUBLIC_URL + "/imgs/animals/IMG_0418_1Eo7bpL90Sm24CG1C7EMb_xhNsls14iiA.jpg",
     title: "IMG_0418",
     category: "animals",
   }];
