@@ -15,7 +15,7 @@ function withWork(search, key) {
 }
 
 export function ViewerProvider({ children }) {
-  const { ready, collections } = useArt();
+  const { ready, prepared, collections } = useArt();
   const { pathname, search, state } = useLocation();
   const navigate = useNavigate();
   const trigger = useRef(null);
@@ -29,7 +29,8 @@ export function ViewerProvider({ children }) {
 
   const open = useCallback(
     (next, element) => {
-      trigger.current = element || document.activeElement;
+      trigger.current = { key: next.key, element: element || document.activeElement };
+      setNotice('');
       navigate({ pathname, search: withWork(search, next.key) }, { state: { openedHere: true } });
     },
     [navigate, pathname, search]
@@ -45,24 +46,35 @@ export function ViewerProvider({ children }) {
 
   useEffect(() => setNotice(''), [pathname]);
 
-  // An old link to a picture that has since been taken down.
+  // An old link to a picture that has since been taken down. Without the catalog nobody can tell,
+  // so the link stays as it is and works again on the next visit.
   const missing = Boolean(ready && key && !work);
   useEffect(() => {
     if (!missing) return;
+    if (!prepared) {
+      setNotice('That picture can’t be opened right now. Try this link again in a little while.');
+      return;
+    }
     setNotice('That picture is no longer here. The rest of the collection is below.');
     navigate({ pathname, search: withWork(search, null) }, { replace: true });
-  }, [missing, navigate, pathname, search]);
+  }, [missing, prepared, navigate, pathname, search]);
 
-  // On closing, return to the picture last looked at, or to whatever opened the viewer.
+  // On closing, return to what opened the viewer, or to the picture last looked at after moving on.
+  // A visitor who came by a direct link starts at the heading.
   const workKey = work ? work.key : null;
+  const direct = !(state && state.openedHere);
   useEffect(() => {
     const last = shown.current;
-    shown.current = workKey && { key: workKey, pathname };
+    shown.current = workKey && { key: workKey, pathname, direct };
     if (workKey || !last || last.pathname !== pathname) return undefined;
     const frame = window.requestAnimationFrame(() => {
-      const opener = trigger.current;
+      const from = trigger.current;
+      const opener = from && from.element.isConnected ? from.element : null;
       const tile = [...document.querySelectorAll('[data-work]')].find((node) => node.dataset.work === last.key);
-      const target = tile || (opener && opener.isConnected ? opener : document.querySelector('main h1'));
+      const heading = document.querySelector('main h1');
+      let target = tile || opener || heading;
+      if (opener && from.key === last.key) target = opener;
+      if (last.direct) target = heading;
       trigger.current = null;
       if (!target) return;
       if (target.tagName === 'H1') target.tabIndex = -1;
@@ -71,7 +83,7 @@ export function ViewerProvider({ children }) {
       if (bottom < 80 || top > window.innerHeight) target.scrollIntoView({ block: 'center' });
     });
     return () => window.cancelAnimationFrame(frame);
-  }, [workKey, pathname]);
+  }, [workKey, pathname, direct]);
 
   const value = useMemo(() => ({ open, currentKey: workKey, notice }), [open, workKey, notice]);
   return (

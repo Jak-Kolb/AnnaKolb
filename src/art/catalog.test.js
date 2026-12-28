@@ -146,6 +146,12 @@ describe('pairs', () => {
     expect(only(entry('a'), { [HASH('a')]: { pair: own } }).pair).toMatchObject({ paintSide: 'left', gutter: [500, 510] });
   });
 
+  test('stay whole outside the animals, even with a note', () => {
+    const own = { width: 1200, height: 600, paintSide: 'left', gutter: [500, 510] };
+    const { byKey } = build([row('Pets/a.png')], { 'Pets/a.png': entry('a', { pair }) }, { notes: { [HASH('a')]: { pair: own } } });
+    expect(byKey.Pets.works[0].pair).toBeNull();
+  });
+
   test('are dropped when the note was written for another size', () => {
     const own = { width: 999, height: 600, paintSide: 'left', gutter: [500, 510] };
     expect(only(entry('a', { pair }), { [HASH('a')]: { pair: own } }).pair).toBeNull();
@@ -160,6 +166,11 @@ describe('picks', () => {
     expect(first(rows, { opening: [HASH('c')] })).toBe(HASH('c'));
     expect(first(rows, { opening: [HASH('d')] })).toBe(HASH('b'));
     expect(first(rows.slice(0, 1), {})).toBe(HASH('a'));
+  });
+
+  test('follow a picture into a renamed folder', () => {
+    const { picks } = build([row('Motors/a.png')], { 'Motors/a.png': entry('a') }, { picks: { cars: [HASH('a')] } });
+    expect(picks.cars[0].category).toBe('Motors');
   });
 
   test('are simply missing when their picture is gone', () => {

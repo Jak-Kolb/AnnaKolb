@@ -96,3 +96,12 @@ test('says so when a picture cannot load, after trying the original once', () =>
   fireEvent.error(screen.getByRole('img'));
   expect(screen.getByText('This image can’t be displayed here.')).toBeInTheDocument();
 });
+
+test('actual size falls back to the original, then says so', () => {
+  render(<Viewer />);
+  userEvent.click(screen.getByRole('button', { name: 'Actual size' }));
+  fireEvent.error(screen.getByRole('img'));
+  expect(screen.getByRole('img')).toHaveAttribute('src', '/imgs/cars/1.png');
+  fireEvent.error(screen.getByRole('img'));
+  expect(screen.getByText('This image can’t be displayed here.')).toBeInTheDocument();
+});

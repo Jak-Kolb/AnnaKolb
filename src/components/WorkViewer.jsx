@@ -7,6 +7,23 @@ import './WorkViewer.css';
 
 const WHOLE = { view: 'both', actual: false };
 
+// The largest prepared size, then the original file, then plain words.
+function ActualSize({ work }) {
+  const [failures, setFailures] = useState(0);
+  if (failures > 1) return <p className="art-image-failed">This image can’t be displayed here.</p>;
+  const largest = work.variants[work.variants.length - 1];
+  return (
+    <img
+      key={failures}
+      src={failures ? work.src : largest.src}
+      width={largest.width}
+      height={largest.height}
+      alt={altFor(work)}
+      onError={() => setFailures(failures + 1)}
+    />
+  );
+}
+
 // One whole work at a time. onChange(nextWork) moves along the collection, onClose() leaves.
 function WorkViewer({ collection, work, onChange, onClose }) {
   const dialog = useRef(null);
@@ -42,7 +59,6 @@ function WorkViewer({ collection, work, onChange, onClose }) {
 
   const ratio = work.width && work.height ? work.width / work.height : 1.5;
   const sizes = `min(${Math.round(100 * sheetScale(work))}vw, calc(${ratio.toFixed(3)} * (100vh - 150px)))`;
-  const largest = work.variants[work.variants.length - 1];
 
   let stage;
   if (actual) {
@@ -50,7 +66,7 @@ function WorkViewer({ collection, work, onChange, onClose }) {
       // The keyboard scrolls it, so it has to take focus.
       // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
       <div className="viewer-actual" role="region" aria-label="Actual size" tabIndex={0}>
-        <img src={largest.src} width={largest.width} height={largest.height} alt={altFor(work)} />
+        <ActualSize work={work} />
       </div>
     );
   } else if (work.pair) {
@@ -82,7 +98,7 @@ function WorkViewer({ collection, work, onChange, onClose }) {
         </button>
         <div className="viewer-views">
           {work.pair && !actual && <ViewSwitch view={view} onChange={(next) => choose({ view: next })} />}
-          {largest && (
+          {work.variants.length > 0 && (
             <button type="button" className="viewer-size" onClick={() => choose({ actual: !actual, view: 'both' })}>
               {actual ? 'Fit' : 'Actual size'}
             </button>

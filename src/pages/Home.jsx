@@ -98,9 +98,9 @@ function Home() {
         <section className="home-car" aria-labelledby="home-cars">
           <div className="home-margin">
             <h2 id="home-cars">
-              <CollectionLink collection={byKey.cars} />
+              <CollectionLink collection={byKey[car.category]} />
             </h2>
-            <p>{count(byKey.cars)}</p>
+            <p>{count(byKey[car.category])}</p>
           </div>
           <Picture work={car} sizes="100vw" />
         </section>

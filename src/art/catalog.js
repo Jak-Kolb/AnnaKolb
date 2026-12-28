@@ -84,14 +84,15 @@ function makeWork(row, collectionKey, entry, note, base) {
     variants: entry ? entry.variants.map((v) => ({ width: v.width, height: v.height, src: publicAsset(v.path, base) })) : [],
     alt: note.alt || '',
     description: note.description || '',
-    pair: entry ? resolvePair(entry, note) : null,
+    pair: entry && collectionKey === 'animals' ? resolvePair(entry, note) : null, // everything else stays whole
     detail: entry && entry.detail ? publicAsset(entry.detail.path, base) : null,
   };
 }
 
 // catalog may be null when it could not be loaded. The site then shows the original files.
 export function buildLibrary({ artworks, catalog, notes, picks, base = BASE }) {
-  const usable = catalog && catalog.version === 1 && catalog.files ? catalog.files : {};
+  const prepared = Boolean(catalog && catalog.version === 1 && catalog.files);
+  const usable = prepared ? catalog.files : {};
   const byKey = {};
   const seen = {};
   const add = ({ key, label, one, href, layout }) => {
@@ -147,7 +148,7 @@ export function buildLibrary({ artworks, catalog, notes, picks, base = BASE }) {
     about: find(picks.about),
     paint: find(picks.paint).filter((work) => work.detail),
   };
-  return { collections, byKey, picks: chosen };
+  return { prepared, collections, byKey, picks: chosen };
 }
 
 export async function loadCatalog() {

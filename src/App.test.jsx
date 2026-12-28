@@ -1,6 +1,7 @@
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import App from './App';
+import { picks } from './data/notes';
 
 jest.mock('emailjs-com', () => ({ __esModule: true, default: { init() {}, send() {} } }));
 
@@ -116,6 +117,25 @@ test('a direct link opens the work, and Close keeps the rest of the address', as
   await visit(`/artwork?collection=street_art&work=${keyOf('street_art', 0)}`);
   userEvent.click(await screen.findByRole('button', { name: 'Close' }));
   await waitFor(() => expect(window.location.search).toBe('?collection=street_art'));
+  await waitFor(() => expect(screen.getByRole('heading', { level: 1 })).toHaveFocus());
+});
+
+test('closing goes back to the button that opened the work', async () => {
+  await visit('/');
+  const button = await screen.findByRole('button', { name: 'Open full work' });
+  userEvent.click(button);
+  userEvent.click(screen.getByRole('button', { name: 'Close' }));
+  await waitFor(() => expect(button).toHaveFocus());
+});
+
+test('Home names the folder its car is really in', async () => {
+  const moved = catalog();
+  [moved.files['street_art/IMG_0.png'].hash] = picks.cars;
+  global.fetch = jest.fn(() => Promise.resolve({ ok: true, json: () => Promise.resolve(moved) }));
+  await visit('/');
+  const section = within(await screen.findByRole('region', { name: 'Street art' }));
+  expect(section.getByRole('link', { name: 'Street art' })).toHaveAttribute('href', '/artwork?collection=street_art');
+  expect(section.getByText('1 work')).toBeInTheDocument();
 });
 
 test('a link to a work that is gone still shows the collection', async () => {
@@ -152,4 +172,12 @@ test('the site still works when the catalog cannot be loaded', async () => {
   await visit('/artwork/car-portraits');
   const [picture] = await screen.findAllByRole('button', { name: /^Open car portrait/ });
   expect(picture.querySelector('img')).toHaveAttribute('src', '/imgs/cars/IMG_0.png');
+});
+
+test('a direct link is kept, not called gone, when the catalog cannot be loaded', async () => {
+  global.fetch = jest.fn(() => Promise.reject(new Error('offline')));
+  const address = `?work=${keyOf('cars', 1)}`;
+  await visit(`/artwork/car-portraits${address}`);
+  expect(await screen.findByText(/can’t be opened right now/)).toBeInTheDocument();
+  expect(window.location.search).toBe(address);
 });

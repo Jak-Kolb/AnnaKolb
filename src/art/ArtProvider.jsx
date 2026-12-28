@@ -31,7 +31,8 @@ export function ArtProvider({ children }) {
   return <ArtContext.Provider value={value}>{children}</ArtContext.Provider>;
 }
 
-// { ready, collections, byKey, picks }. Until ready, every collection is present and empty.
+// { ready, prepared, collections, byKey, picks }. Until ready, every collection is present and empty.
+// prepared is false when the catalog could not be loaded and the original files stand in.
 export function useArt() {
   return useContext(ArtContext);
 }
