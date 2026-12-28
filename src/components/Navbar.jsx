@@ -1,15 +1,17 @@
-import React, { useState, useRef, useEffect } from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import React, { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
+import { Link, NavLink, useLocation } from 'react-router-dom';
 import AKLogo from './AKLogo';
+import { useModal } from '../art/useModal';
 import './Navbar.css';
 
-// TODO: Contact may get a dropdown in a future update
 const NAV_ITEMS = [
   { label: 'About', path: '/about' },
   {
     label: 'Artwork',
     path: '/artwork',
-    dropdown: [
+    children: [
+      { label: 'All artwork', path: '/artwork' },
       { label: 'Animal Portraits', path: '/artwork/animal-portraits' },
       { label: 'Car Portraits', path: '/artwork/car-portraits' },
       { label: 'Miscellaneous', path: '/artwork/miscellaneous' },
@@ -18,7 +20,7 @@ const NAV_ITEMS = [
   {
     label: 'Abstract Art',
     path: '/abstract-art',
-    dropdown: [
+    children: [
       { label: 'Gallery', path: '/abstract-art/gallery' },
       { label: 'Works on Canvas', path: '/abstract-art/works-on-canvas' },
     ],
@@ -27,90 +29,165 @@ const NAV_ITEMS = [
   { label: 'Contact', path: '/contact' },
 ];
 
+function HomeLink() {
+  return (
+    <Link to="/" className="navbar-home" aria-label="Anna Kolb, home">
+      <AKLogo />
+    </Link>
+  );
+}
+
 function Navbar() {
+  const [openList, setOpenList] = useState(null);
   const [menuOpen, setMenuOpen] = useState(false);
-  const location = useLocation();
-  const navRef = useRef(null);
+  const { key } = useLocation();
+  const menuButton = useRef(null);
+  const nav = useRef(null);
 
   useEffect(() => {
+    setOpenList(null);
     setMenuOpen(false);
-  }, [location]);
+  }, [key]);
 
+  // A list closes on Escape, a click elsewhere, or when the keyboard moves on.
   useEffect(() => {
-    const handleKeyDown = (e) => {
-      if (e.key === 'Escape') setMenuOpen(false);
+    if (!openList) return undefined;
+    const onKeyDown = (event) => {
+      if (event.key !== 'Escape') return;
+      setOpenList(null);
+      nav.current.querySelector(`[aria-controls="nav-${openList}"]`).focus();
     };
-    document.addEventListener('keydown', handleKeyDown);
-    return () => document.removeEventListener('keydown', handleKeyDown);
-  }, []);
-
-  useEffect(() => {
-    const handleClickOutside = (e) => {
-      if (navRef.current && !navRef.current.contains(e.target)) {
-        setMenuOpen(false);
-      }
+    const onPointerDown = (event) => {
+      if (!event.target.closest('.nav-group')) setOpenList(null);
     };
-    document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
-  }, []);
+    document.addEventListener('keydown', onKeyDown);
+    document.addEventListener('pointerdown', onPointerDown);
+    return () => {
+      document.removeEventListener('keydown', onKeyDown);
+      document.removeEventListener('pointerdown', onPointerDown);
+    };
+  }, [openList]);
 
-  const toggleMenu = () => {
-    setMenuOpen((prev) => !prev);
+  const closeMenu = () => {
+    setMenuOpen(false);
+    menuButton.current.focus();
   };
 
   return (
-    <header className="navbar" ref={navRef}>
-      <Link to="/" className="navbar-logo-link" aria-label="Home">
-        <AKLogo />
-      </Link>
+    <header className="navbar">
+      <HomeLink />
 
-      <button
-        className={`hamburger${menuOpen ? ' open' : ''}`}
-        onClick={toggleMenu}
-        aria-expanded={menuOpen}
-        aria-label="Toggle navigation"
-      >
-        <span />
-        <span />
-        <span />
-      </button>
-
-      <nav className={`nav-menu${menuOpen ? ' open' : ''}`} aria-label="Main navigation">
-        <ul className="nav-list">
-          {NAV_ITEMS.map((item) =>
-            item.dropdown ? (
+      <nav className="navbar-wide" aria-label="Main" ref={nav}>
+        <ul>
+          {NAV_ITEMS.map((item) => {
+            const id = item.path.slice(1);
+            const expanded = openList === id;
+            return (
               <li
-                key={item.label}
-                className="nav-item has-dropdown"
+                key={item.path}
+                className={item.children && 'nav-group'}
+                onBlur={(event) => {
+                  if (expanded && event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) {
+                    setOpenList(null);
+                  }
+                }}
               >
-                <button
-                  className="nav-link dropdown-trigger"
-                  aria-haspopup="true"
-                >
+                <NavLink to={item.path} className="nav-link">
                   {item.label}
-                  <span className="caret" aria-hidden="true">&#8964;</span>
-                </button>
-                <ul className="dropdown-menu" role="menu">
-                  {item.dropdown.map((sub) => (
-                    <li key={sub.path} role="none">
-                      <Link to={sub.path} className="dropdown-link" role="menuitem">
-                        {sub.label}
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
+                </NavLink>
+                {item.children && (
+                  <>
+                    <button
+                      type="button"
+                      className="nav-disclose"
+                      aria-expanded={expanded}
+                      aria-controls={`nav-${id}`}
+                      aria-label={`${item.label} pages`}
+                      onClick={() => setOpenList(expanded ? null : id)}
+                    >
+                      <Chevron />
+                    </button>
+                    <ul id={`nav-${id}`} className="nav-list" hidden={!expanded}>
+                      {item.children.map((child) => (
+                        <li key={child.path}>
+                          <NavLink to={child.path} end>
+                            {child.label}
+                          </NavLink>
+                        </li>
+                      ))}
+                    </ul>
+                  </>
+                )}
               </li>
-            ) : (
-              <li key={item.label} className="nav-item">
-                <Link to={item.path} className="nav-link">
-                  {item.label}
-                </Link>
-              </li>
-            )
-          )}
+            );
+          })}
         </ul>
       </nav>
+
+      <button
+        type="button"
+        className="navbar-menu"
+        aria-haspopup="dialog"
+        aria-expanded={menuOpen}
+        ref={menuButton}
+        onClick={() => setMenuOpen(true)}
+      >
+        Menu
+      </button>
+      {menuOpen && <Menu onClose={closeMenu} />}
     </header>
+  );
+}
+
+function Menu({ onClose }) {
+  const dialog = useRef(null);
+  useModal(dialog, onClose);
+
+  // Choosing the page already on screen changes nothing else, so close here as well.
+  const link = (to, label, className) => (
+    <NavLink to={to} end className={className} onClick={onClose}>
+      {label}
+    </NavLink>
+  );
+
+  return createPortal(
+    <dialog className="menu" aria-label="Menu" ref={dialog}>
+      <div className="menu-top">
+        <Link to="/" className="navbar-home" aria-label="Anna Kolb, home" onClick={onClose}>
+          <AKLogo />
+        </Link>
+        <button type="button" className="navbar-menu" onClick={onClose} data-autofocus>
+          Close
+        </button>
+      </div>
+      <nav aria-label="Main">
+        <ul>
+          {NAV_ITEMS.map((item) => (
+            <li key={item.path}>
+              {link(item.path, item.label, 'menu-link')}
+              {item.children && (
+                <ul className="menu-children">
+                  {item.children
+                    .filter((child) => child.path !== item.path)
+                    .map((child) => (
+                      <li key={child.path}>{link(child.path, child.label)}</li>
+                    ))}
+                </ul>
+              )}
+            </li>
+          ))}
+        </ul>
+      </nav>
+    </dialog>,
+    document.body
+  );
+}
+
+function Chevron() {
+  return (
+    <svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true">
+      <path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" strokeWidth="1.8" />
+    </svg>
   );
 }
 

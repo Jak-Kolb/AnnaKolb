@@ -1,11 +1,11 @@
 import React from 'react';
-import './Stub.css';
+import CollectionIndex from '../components/CollectionIndex';
 
 function Artwork() {
   return (
-    <div className="stub-page">
-      <h1>Artwork</h1>
-      <p>Coming soon.</p>
+    <div className="page">
+      <h1 className="page-title">Artwork</h1>
+      <CollectionIndex />
     </div>
   );
 }

@@ -1,13 +1,148 @@
+/* Design tokens and reset. Every other stylesheet uses these names. */
 :root {
-  --navbar-height: 64px;
+  --paper: #ffffff;
+  --ink: #191821;
+  --secondary: #534f61;
+  --violet: #5934ac;
+  --error: #ad341f;
+  --hairline: #ddd9e5;
+  --accent: var(--violet);
+
+  --display: 'Fraunces', Georgia, serif;
+  --sans: system-ui, sans-serif;
+
+  --gutter: 16px;
+  --gap: 16px;
+  --section: 72px;
+  --header: calc(60px + env(safe-area-inset-top, 0px));
+  --measure: 1520px;
+
+  --quick: 160ms;
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+
+  color-scheme: light;
+  scroll-padding-top: calc(var(--header) + 16px);
+}
+
+@media (min-width: 700px) {
+  :root {
+    --gutter: 32px;
+    --gap: 24px;
+  }
+}
+
+@media (min-width: 1024px) {
+  :root {
+    --gutter: clamp(40px, 5vw, 88px);
+    --gap: 32px;
+    --section: 120px;
+    --header: calc(76px + env(safe-area-inset-top, 0px));
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  background: var(--paper);
+  scrollbar-gutter: stable;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
 }
 
 body {
   margin: 0;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+  line-height: 1.55;
 }
 
-code {
-  font-family: source-code-pro, Menlo, Monaco, Consolas, 'Courier New', monospace;
+h1,
+h2,
+h3 {
+  margin: 0;
+  font-family: var(--display);
+  font-weight: 700;
+  letter-spacing: -0.045em;
+  line-height: 1.1;
+  text-wrap: balance;
+}
+
+h1 {
+  font-size: clamp(2.625rem, 1.6rem + 4.2vw, 5.25rem);
+  line-height: 1.02;
+}
+
+h2 {
+  font-size: clamp(1.75rem, 1.4rem + 1.5vw, 3rem);
+}
+
+p,
+ul,
+ol,
+figure {
+  margin: 0;
+  padding: 0;
+}
+
+ul,
+ol {
+  list-style: none;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+}
+
+button,
+input,
+textarea {
+  margin: 0;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+}
+
+button {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: default;
+}
+
+a {
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 3px solid var(--violet);
+  outline-offset: 4px;
+}
+
+/* A page heading receives focus after a change of page, for screen readers. */
+h1:focus,
+h2:focus,
+main:focus {
+  outline: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+    scroll-behavior: auto !important;
+  }
 }

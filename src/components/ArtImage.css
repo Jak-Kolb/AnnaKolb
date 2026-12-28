@@ -1,0 +1,36 @@
+/* The box has the picture's own shape, so the page never jumps when it arrives.
+   To fit a picture inside a stage, give the box a width such as
+   min(100%, calc(70svh * var(--ratio))). */
+.art-image {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: var(--ratio, auto);
+  background: var(--paper);
+  color: var(--secondary);
+}
+
+.art-image.is-half {
+  overflow: hidden;
+}
+
+.art-image img {
+  width: 100%;
+  height: auto;
+}
+
+/* The box is as wide as one side. The sheet behind it keeps its full width. */
+.art-image.is-half img {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: var(--sheet-width);
+  max-width: none;
+  height: 100%;
+  transform: translateX(var(--sheet-shift));
+}
+
+.art-image-failed {
+  display: block;
+  padding: 24px 0;
+}
