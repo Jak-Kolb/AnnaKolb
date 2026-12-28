@@ -162,6 +162,13 @@
   margin: 0 auto;
 }
 
+/* On a phone a screen-high stage would leave bands of empty white around a wide picture. */
+@media (max-width: 699.98px) {
+  .landscape-stage {
+    min-height: 0;
+  }
+}
+
 .home-index {
   max-width: calc(var(--measure) + 2 * var(--gutter));
   margin: 0 auto;
