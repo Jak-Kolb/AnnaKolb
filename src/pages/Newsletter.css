@@ -1,6 +1,26 @@
 .newsletter-page {
-  max-width: 800px;
-  margin: 2em auto;
-  padding: 2rem 1em 4rem;
-  min-height: 60vh;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: 48px var(--gap);
+}
+
+.newsletter-signup {
+  max-width: 34em;
+}
+
+.newsletter-photo {
+  width: 100%;
+  max-width: 440px;
+  height: auto;
+}
+
+@media (min-width: 700px) {
+  .newsletter-page {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .newsletter-photo {
+    justify-self: end;
+  }
 }

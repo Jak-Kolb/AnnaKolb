@@ -1,13 +1,8 @@
 import React from 'react';
-import './Stub.css';
+import CollectionPage from '../components/CollectionPage';
 
 function AbstractArtGallery() {
-  return (
-    <div className="stub-page">
-      <h1>Gallery</h1>
-      <p>Coming soon.</p>
-    </div>
-  );
+  return <CollectionPage collectionKey="abstract" />;
 }
 
 export default AbstractArtGallery;

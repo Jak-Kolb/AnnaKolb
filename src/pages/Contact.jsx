@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import './Contact.css';
 import { Link } from 'react-router-dom';
 import emailjs from 'emailjs-com';
@@ -13,6 +13,12 @@ function Contact() {
   });
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitStatus, setSubmitStatus] = useState(null);
+  const statusRef = useRef(null);
+
+  // On a phone the result would otherwise land below the keyboard or the fold.
+  useEffect(() => {
+    if (submitStatus) statusRef.current.scrollIntoView?.({ block: 'nearest' });
+  }, [submitStatus]);
 
   useEffect(() => {
     // Initialize EmailJS with your user ID
@@ -66,147 +72,145 @@ function Contact() {
   };
 
   return (
-    <div className="contact-page">
-      <div className="contact-header">
-        <h1>Get in Touch</h1>
-        {/* <p>I promise I do not bite!</p> */}
-      </div>
+    <div className="page contact-page">
+      <h1 className="page-title">Get in Touch</h1>
 
-      <div className="contact-content">
-        <div className="contact-info">
-          <div className="contact-section">
-            <h2>Contact Information</h2>
-            <div className="contact-item">
-              <span className="contact-label">Email:</span>
-              <span className="contact-value">anna@annakolb.com</span>
-            </div>
-            <div className="contact-item">
-              <span className="contact-label">Phone:</span>
-              <span className="contact-value">+1 (317) 379-1939</span>
-            </div>
-            {/* <div className="contact-item">
-              <span className="contact-label">Studio Address:</span>
-              <span className="contact-value">123 Art Street, Creative District<br />City, State 12345</span>
-            </div> */}
+      <section className="contact-direct">
+        <h2>Contact Information</h2>
+        <dl>
+          <div>
+            <dt>Email</dt>
+            <dd>
+              <a href="mailto:anna@annakolb.com">anna@annakolb.com</a>
+            </dd>
           </div>
-
-          <div className="contact-section">
-            <h2>Social Media</h2>
-            <div className="contact-item">
-              <span className="contact-label">Instagram:</span>
-              <span className="contact-value">@annakolb.art</span>
-            </div>
-            <div className="contact-item">
-              <span className="contact-label">Facebook:</span>
-              <span className="contact-value">Anna Kolb Art</span>
-            </div>
-            {/* <div className="contact-item">
-              <span className="contact-label">Twitter:</span>
-              <span className="contact-value">@AnnaKolbArt</span>
-            </div> */}
+          <div>
+            <dt>Phone</dt>
+            <dd>
+              <a href="tel:+13173791939">+1 (317) 379-1939</a>
+            </dd>
           </div>
-
-          <div className="contact-section">
-            <h2>Newsletter</h2>
-            <p className="contact-newsletter-copy">
-              Opt in for updates on new pieces, commission spots, and more.
-            </p>
-            <MailerLitePopupButton>Join the newsletter</MailerLitePopupButton>
-          </div>
-{/* 
-          <div className="contact-section">
-            <h2>Business Hours</h2>
-            <div className="contact-item">
-              <span className="contact-label">Studio Hours:</span>
-              <span className="contact-value">Tuesday - Saturday<br />10:00 AM - 6:00 PM</span>
-            </div>
-            <div className="contact-item">
-              <span className="contact-label">Appointments:</span>
-              <span className="contact-value">Available by request</span>
-            </div>
+          {/* <div>
+            <dt>Studio Address</dt>
+            <dd>123 Art Street, Creative District<br />City, State 12345</dd>
           </div> */}
-        </div>
+        </dl>
+      </section>
 
-        <div className="contact-form">
-          <h2>Send a Message</h2>
-          <form className="contact-form-content" onSubmit={handleSubmit}>
-            <div className="form-group">
-              <label htmlFor="name">Name</label>
-              <input 
-                type="text" 
-                id="name" 
-                name="name" 
-                value={formData.name}
-                onChange={handleInputChange}
-                placeholder="Your name" 
-                required
-              />
-            </div>
-            
-            <div className="form-group">
-              <label htmlFor="email">Email</label>
-              <input 
-                type="email" 
-                id="email" 
-                name="email" 
-                value={formData.email}
-                onChange={handleInputChange}
-                placeholder="your.email@example.com" 
-                required
-              />
-            </div>
-            
-            <div className="form-group">
-              <label htmlFor="subject">Subject</label>
-              <input 
-                type="text" 
-                id="subject" 
-                name="subject" 
-                value={formData.subject}
-                onChange={handleInputChange}
-                placeholder="Commission, Collaboration, etc." 
-                required
-              />
-            </div>
-            
-            <div className="form-group">
-              <label htmlFor="message">Message</label>
-              <textarea 
-                id="message" 
-                name="message" 
-                rows="5" 
-                value={formData.message}
-                onChange={handleInputChange}
-                placeholder="Tell me about your project or inquiry..." 
-                required
-              ></textarea>
-            </div>
-            
-            <button 
-              type="submit" 
-              className="submit-btn" 
-              disabled={isSubmitting}
-            >
-              {isSubmitting ? 'Sending...' : 'Send Message'}
-            </button>
+      <section className="contact-form">
+        <h2>Send a Message</h2>
+        <form onSubmit={handleSubmit}>
+          <div className="form-group">
+            <label htmlFor="name">Name</label>
+            <input
+              type="text"
+              id="name"
+              name="name"
+              value={formData.name}
+              onChange={handleInputChange}
+              placeholder="Your name"
+              autoComplete="name"
+              required
+            />
+          </div>
 
-            {submitStatus === 'success' && (
-              <div className="success-message">
-                Thank you! Your message has been sent successfully.
-              </div>
-            )}
+          <div className="form-group">
+            <label htmlFor="email">Email</label>
+            <input
+              type="email"
+              id="email"
+              name="email"
+              value={formData.email}
+              onChange={handleInputChange}
+              placeholder="your.email@example.com"
+              autoComplete="email"
+              required
+            />
+          </div>
 
+          <div className="form-group">
+            <label htmlFor="subject">Subject</label>
+            <input
+              type="text"
+              id="subject"
+              name="subject"
+              value={formData.subject}
+              onChange={handleInputChange}
+              placeholder="Commission, Collaboration, etc."
+              required
+            />
+          </div>
+
+          <div className="form-group">
+            <label htmlFor="message">Message</label>
+            <textarea
+              id="message"
+              name="message"
+              rows="5"
+              value={formData.message}
+              onChange={handleInputChange}
+              placeholder="Tell me about your project or inquiry..."
+              required
+            ></textarea>
+          </div>
+
+          <button type="submit" className="solid-button contact-send" disabled={isSubmitting}>
+            {isSubmitting ? 'Sending...' : 'Send Message'}
+          </button>
+
+          {/* Always here, so that a screen reader hears what appears in it. */}
+          <p ref={statusRef} className={`contact-status is-${submitStatus || 'idle'}`} role="status">
+            {submitStatus === 'success' && 'Thank you! Your message has been sent successfully.'}
             {submitStatus === 'error' && (
-              <div className="error-message">
+              <>
+                <span className="contact-status-icon" aria-hidden="true">!</span>
                 Sorry, there was an error sending your message. Please try again.
-              </div>
+              </>
             )}
-          </form>
-        </div>
-      </div>
+          </p>
+        </form>
+      </section>
 
-      <div className="back-home">
-        <Link to="/" className="back-link">← Back to Home</Link>
+      <div className="contact-more">
+        <section>
+          <h2>Social Media</h2>
+          <dl>
+            <div>
+              <dt>Instagram</dt>
+              <dd>@annakolb.art</dd>
+            </div>
+            <div>
+              <dt>Facebook</dt>
+              <dd>Anna Kolb Art</dd>
+            </div>
+            {/* <div>
+              <dt>Twitter</dt>
+              <dd>@AnnaKolbArt</dd>
+            </div> */}
+          </dl>
+        </section>
+
+        <section>
+          <h2>Newsletter</h2>
+          <p>Opt in for updates on new pieces, commission spots, and more.</p>
+          <MailerLitePopupButton>Join the newsletter</MailerLitePopupButton>
+        </section>
+        {/*
+        <section>
+          <h2>Business Hours</h2>
+          <dl>
+            <div>
+              <dt>Studio Hours</dt>
+              <dd>Tuesday - Saturday<br />10:00 AM - 6:00 PM</dd>
+            </div>
+            <div>
+              <dt>Appointments</dt>
+              <dd>Available by request</dd>
+            </div>
+          </dl>
+        </section> */}
+
+        <Link to="/" className="text-link">← Back to Home</Link>
       </div>
     </div>
   );

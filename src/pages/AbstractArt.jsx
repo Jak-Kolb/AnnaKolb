@@ -1,11 +1,15 @@
 import React from 'react';
-import './Stub.css';
+import { Link } from 'react-router-dom';
+import CollectionIndex from '../components/CollectionIndex';
 
 function AbstractArt() {
   return (
-    <div className="stub-page">
-      <h1>Abstract Art</h1>
-      <p>Coming soon.</p>
+    <div className="page">
+      <h1 className="page-title">Abstract Art</h1>
+      <CollectionIndex section="abstract" />
+      <Link to="/artwork" className="text-link">
+        Explore artwork
+      </Link>
     </div>
   );
 }
