@@ -50,6 +50,7 @@ const main = () => within(screen.getByRole('main'));
 
 beforeEach(() => {
   window.scrollTo = () => {};
+  Element.prototype.scrollIntoView = () => {}; // neither exists in this test browser
   sessionStorage.clear();
   global.fetch = jest.fn(() => Promise.resolve({ ok: true, json: () => Promise.resolve(catalog()) }));
 });

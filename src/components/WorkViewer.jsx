@@ -5,21 +5,25 @@ import ArtImage, { altFor, sheetScale } from './ArtImage';
 import { PairStage, ViewSwitch } from './PortraitView';
 import './WorkViewer.css';
 
+const WHOLE = { view: 'both', actual: false };
+
 // One whole work at a time. onChange(nextWork) moves along the collection, onClose() leaves.
 function WorkViewer({ collection, work, onChange, onClose }) {
   const dialog = useRef(null);
   useModal(dialog, onClose);
 
   // Each work starts on the whole sheet, fitted to the screen.
-  const [choice, setChoice] = useState({ view: 'both', actual: false });
-  const { view, actual } = choice.key === work.key ? choice : { view: 'both', actual: false };
-  const choose = (change) => setChoice({ key: work.key, view, actual, ...change });
+  const [choice, setChoice] = useState(WHOLE);
+  const { view, actual } = choice;
+  const choose = (change) => setChoice({ ...choice, ...change });
 
   const works = collection.works.includes(work) ? collection.works : collection.unsupported;
   const place = works.indexOf(work);
   const step = (by) => {
     const next = works[place + by];
-    if (next) onChange(next);
+    if (!next) return;
+    setChoice(WHOLE);
+    onChange(next);
   };
   const latest = useRef(step);
   latest.current = step;
