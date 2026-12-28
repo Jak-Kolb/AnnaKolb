@@ -1,16 +1,99 @@
-body {
-  font-family: 'Montserrat', Arial, Helvetica, sans-serif;
-  margin: 0;
-  background: #ffffff;
-  color: #333;
-  min-height: 100vh;
+/* The page layout and the few pieces of type and controls that every page shares. */
+
+.site-main {
+  min-height: calc(100vh - var(--header));
+  min-height: calc(100svh - var(--header));
+  padding-top: var(--header);
 }
 
-.main-content {
-  padding-top: var(--navbar-height, 64px);
+/* A page: the outer margin, and the widest that ordinary content gets. */
+.page {
+  width: 100%;
+  max-width: calc(var(--measure) + 2 * var(--gutter));
   margin: 0 auto;
+  padding: clamp(32px, 5vw, 72px) var(--gutter) var(--section);
 }
 
-h1, h2, h3 {
-  font-family: 'Playfair Display', serif;
+.page-title {
+  margin-bottom: clamp(28px, 4vw, 56px);
+}
+
+/* Running text */
+.prose {
+  max-width: 36em;
+}
+
+.prose p + p {
+  margin-top: 1.1em;
+}
+
+.prose a {
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+
+/* A link that stands alone, such as "Car Portraits" or "Contact" */
+.text-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  color: var(--accent);
+  font-weight: 600;
+  text-decoration: none;
+  text-underline-offset: 0.25em;
+}
+
+.text-link:hover,
+.text-link:focus-visible {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+}
+
+/* The one filled button on a form */
+.solid-button {
+  min-height: 48px;
+  padding: 10px 28px;
+  background: var(--ink);
+  color: var(--paper);
+  font-weight: 600;
+}
+
+.solid-button:hover:not(:disabled) {
+  background: var(--violet);
+}
+
+.solid-button:disabled {
+  background: var(--secondary);
+}
+
+.page-notice {
+  max-width: calc(var(--measure) + 2 * var(--gutter));
+  margin: 0 auto;
+  padding: 20px var(--gutter) 0;
+  color: var(--secondary);
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.skip-link {
+  position: fixed;
+  top: 8px;
+  left: 8px;
+  z-index: 30;
+  padding: 12px 20px;
+  background: var(--ink);
+  color: var(--paper);
+  transform: translateY(-200%);
+}
+
+.skip-link:focus {
+  transform: none;
 }

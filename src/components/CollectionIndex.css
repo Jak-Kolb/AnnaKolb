@@ -1,0 +1,79 @@
+.collection-index a {
+  display: grid;
+  text-decoration: none;
+}
+
+.collection-name {
+  font-family: var(--display);
+  font-size: clamp(1.75rem, 1.4rem + 1.5vw, 3rem);
+  font-weight: 700;
+  letter-spacing: -0.045em;
+  line-height: 1.1;
+  text-decoration-thickness: 3px;
+  text-underline-offset: 0.18em;
+}
+
+.collection-index a:hover .collection-name,
+.collection-index a:focus-visible .collection-name {
+  text-decoration-line: underline;
+  text-decoration-color: var(--violet);
+}
+
+.collection-count {
+  color: var(--secondary);
+  font-size: 1rem;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---- With pictures ---- */
+.collection-index:not(.is-compact) li + li {
+  margin-top: 40px;
+}
+
+.collection-index .art-image {
+  width: min(100%, calc(64svh * var(--ratio, 1)));
+  margin-bottom: 14px;
+}
+
+@media (min-width: 1024px) {
+  .collection-index:not(.is-compact) li + li {
+    margin-top: 88px;
+  }
+
+  .collection-index:not(.is-compact) a {
+    grid-template-columns: 4fr 8fr;
+    grid-template-rows: auto 1fr;
+    column-gap: var(--gap);
+  }
+
+  .collection-index:not(.is-compact) .collection-name,
+  .collection-index:not(.is-compact) .collection-count {
+    grid-column: 1;
+  }
+
+  .collection-index:not(.is-compact) .collection-count {
+    margin-top: 8px;
+  }
+
+  .collection-index .art-image {
+    grid-row: 1 / span 2;
+    grid-column: 2;
+    justify-self: end;
+    margin-bottom: 0;
+  }
+}
+
+/* ---- Names only ---- */
+.is-compact a {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 16px;
+  min-height: 56px;
+  padding: 6px 0;
+}
+
+/* The link to the rest of the art, after the pictures or their names */
+.collection-index:not(.is-compact) + .text-link {
+  margin-top: 56px;
+}

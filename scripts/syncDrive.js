@@ -104,9 +104,9 @@ async function rebuildArtworksFile(allImages) {
     artworksEntries.push(`
   {
     id: ${id},
-    src: process.env.PUBLIC_URL + "/imgs/${imgPath}",
-    title: "${img.title || `Art ${id}`}",
-    category: "${img.category}",
+    src: process.env.PUBLIC_URL + ${JSON.stringify(`/imgs/${imgPath}`)},
+    title: ${JSON.stringify(img.title || `Art ${id}`)},
+    category: ${JSON.stringify(img.category)},
   }`);
   });
 

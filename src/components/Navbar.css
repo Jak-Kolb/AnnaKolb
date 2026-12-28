@@ -1,212 +1,169 @@
+.navbar,
+.menu-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: var(--header);
+  padding: env(safe-area-inset-top, 0px) var(--gutter) 0;
+  background: var(--paper);
+}
+
 .navbar {
   position: fixed;
   top: 0;
-  left: 0;
   right: 0;
-  height: var(--navbar-height, 64px);
-  background: #fff;
-  border-bottom: 1px solid #e8e8e8;
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0 2rem;
-  z-index: 1000;
-}
-
-.navbar-logo-link {
-  text-decoration: none;
-  flex-shrink: 0;
-}
-
-/* ── Desktop nav ── */
-.nav-menu {
-  display: flex;
-}
-
-.nav-list {
-  list-style: none;
-  display: flex;
-  gap: 0.25rem;
-  margin: 0;
-  padding: 0;
-}
-
-.nav-item {
-  position: relative;
-}
-
-.nav-link {
-  display: flex;
-  align-items: center;
-  gap: 0.3rem;
-  padding: 0.5rem 0.75rem;
-  font-size: 0.95rem;
-  font-weight: 500;
-  color: #333;
-  text-decoration: none;
-  background: none;
-  border: none;
-  cursor: pointer;
-  border-radius: 4px;
-  transition: background 0.15s, color 0.15s;
-  font-family: inherit;
-  white-space: nowrap;
-  line-height: 1;
-}
-
-.nav-link:hover,
-.nav-link:focus-visible {
-  background: #f5f5f5;
-  color: #000;
-  outline: none;
-}
-
-/* Dropdown caret */
-.caret {
-  font-size: 1rem;
-  line-height: 1;
-  transition: transform 0.2s;
-  display: inline-block;
-}
-
-.dropdown-open > .dropdown-trigger .caret {
-  transform: rotate(180deg);
-}
-
-/* ── Dropdown menu ── */
-.dropdown-menu {
-  display: none;
-  position: absolute;
-  top: 100%;
   left: 0;
-  min-width: 200px;
-  background: #fff;
-  border: 1px solid #e8e8e8;
-  border-radius: 6px;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
-  list-style: none;
-  margin: 0;
-  padding: 0.4rem 0;
-  z-index: 100;
+  z-index: 20;
 }
 
-/* Show on hover (desktop) or when the trigger/menu has focus (keyboard & mobile tap) */
-.has-dropdown:hover .dropdown-menu,
-.has-dropdown:focus-within .dropdown-menu {
-  display: block;
-}
-
-.dropdown-link {
-  display: block;
-  padding: 0.55rem 1rem;
-  font-size: 0.9rem;
-  color: #333;
+.navbar-home {
+  display: flex;
+  align-items: center;
+  min-width: 48px;
+  min-height: 48px;
   text-decoration: none;
-  transition: background 0.15s, color 0.15s;
 }
 
-.dropdown-link:hover,
-.dropdown-link:focus-visible {
-  background: #f5f5f5;
-  color: #000;
-  outline: none;
+.navbar-menu {
+  min-width: 48px;
+  min-height: 48px;
+  font-weight: 600;
+  text-align: right;
 }
 
-/* ── Hamburger button ── */
-.hamburger {
+.navbar-wide {
   display: none;
-  flex-direction: column;
-  justify-content: space-between;
-  width: 24px;
-  height: 18px;
-  background: none;
-  border: none;
-  cursor: pointer;
-  padding: 0;
-  flex-shrink: 0;
 }
 
-.hamburger span {
-  display: block;
-  height: 2px;
-  background: #333;
-  border-radius: 2px;
-  transition: transform 0.22s ease, opacity 0.22s ease;
-}
-
-.hamburger.open span:nth-child(1) {
-  transform: translateY(8px) rotate(45deg);
-}
-.hamburger.open span:nth-child(2) {
-  opacity: 0;
-}
-.hamburger.open span:nth-child(3) {
-  transform: translateY(-8px) rotate(-45deg);
-}
-
-/* ── Mobile layout ── */
-@media (max-width: 768px) {
-  .hamburger {
-    display: flex;
-  }
-
-  .nav-menu {
+/* ---- The header from 1024 ---- */
+@media (min-width: 1024px) {
+  .navbar-menu {
     display: none;
-    position: absolute;
-    top: var(--navbar-height, 64px);
-    left: 0;
-    right: 0;
-    background: #fff;
-    border-top: 1px solid #e8e8e8;
-    border-bottom: 1px solid #e8e8e8;
-    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.08);
-    padding: 0.5rem 0;
   }
 
-  .nav-menu.open {
+  .navbar-wide {
     display: block;
   }
 
-  .nav-list {
-    flex-direction: column;
-    gap: 0;
+  .navbar-wide > ul {
+    display: flex;
+    gap: clamp(20px, 2.4vw, 40px);
   }
 
-  .nav-item {
-    border-bottom: 1px solid #f0f0f0;
+  .navbar-wide > ul > li {
+    position: relative;
+    display: flex;
+    align-items: center;
   }
+}
 
-  .nav-item:last-child {
-    border-bottom: none;
-  }
+.navbar-wide a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: 1rem;
+  text-decoration: none;
+  text-underline-offset: 0.35em;
+  text-decoration-thickness: 2px;
+}
 
-  .nav-link {
-    width: 100%;
-    padding: 0.8rem 1.5rem;
-    justify-content: space-between;
-    box-sizing: border-box;
-    border-radius: 0;
-  }
+.navbar-wide a:hover,
+.navbar-wide a:focus-visible,
+.navbar-wide a.active,
+.menu a:hover,
+.menu a.active {
+  text-decoration: underline;
+}
 
-  .dropdown-menu {
-    position: static;
-    border: none;
-    border-radius: 0;
-    box-shadow: none;
-    border-top: 1px solid #f0f0f0;
-    background: #fafafa;
-    padding: 0;
-    min-width: unset;
-  }
+.navbar-wide a.active,
+.menu a.active {
+  text-decoration-color: var(--violet);
+}
 
-  .dropdown-link {
-    padding: 0.7rem 2rem;
-    border-bottom: 1px solid #f0f0f0;
-    font-size: 0.9rem;
-  }
+.nav-disclose {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-right: -14px;
+}
 
-  .dropdown-link:last-child {
-    border-bottom: none;
+.nav-disclose svg {
+  transition: transform 120ms var(--ease);
+}
+
+.nav-disclose[aria-expanded='true'] svg {
+  transform: rotate(180deg);
+}
+
+.nav-list {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: -20px;
+  min-width: 220px;
+  padding: 10px 20px;
+  border: 1px solid var(--hairline);
+  background: var(--paper);
+  white-space: nowrap;
+}
+
+/* ---- The menu below 1024 ---- */
+.menu {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  padding: 0 0 48px;
+  border: 0;
+  background: var(--paper);
+  color: var(--ink);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.menu::backdrop {
+  background: var(--paper);
+}
+
+.menu nav {
+  padding: 12px var(--gutter) 0;
+}
+
+.menu nav > ul > li + li {
+  margin-top: 8px;
+}
+
+.menu a {
+  display: flex;
+  align-items: center;
+  min-height: 48px;
+  text-decoration: none;
+  text-underline-offset: 0.25em;
+  text-decoration-thickness: 2px;
+}
+
+.menu .navbar-home {
+  text-decoration: none;
+}
+
+.menu-link {
+  font-family: var(--display);
+  font-size: 2rem;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.2;
+}
+
+.menu-children {
+  padding-bottom: 12px;
+}
+
+@media (min-width: 1024px) {
+  .menu .navbar-menu {
+    display: block;
   }
 }

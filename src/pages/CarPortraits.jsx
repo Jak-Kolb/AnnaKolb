@@ -1,17 +1,8 @@
 import React from 'react';
-import Gallery from '../components/Gallery';
-import artworks from '../data/artworks';
-import './GalleryPage.css';
+import CollectionPage from '../components/CollectionPage';
 
 function CarPortraits() {
-  const art = artworks.filter(a => a.category === 'cars');
-
-  return (
-    <div className="gallery-page">
-      <h1>Car Portraits</h1>
-      <Gallery art={art} />
-    </div>
-  );
+  return <CollectionPage collectionKey="cars" />;
 }
 
 export default CarPortraits;

@@ -1,113 +1,142 @@
-import React, { useState, useEffect } from 'react';
+import React from 'react';
+import { Link } from 'react-router-dom';
+import { useArt } from '../art/ArtProvider';
+import { useViewer } from '../art/ViewerProvider';
+import ArtImage, { openLabel } from '../components/ArtImage';
+import CollectionIndex from '../components/CollectionIndex';
+import Wordmark from '../components/Wordmark';
 import './Home.css';
-import Gallery from '../components/Gallery';
-import artworks from '../data/artworks';
 
+const count = (collection) => `${collection.works.length} ${collection.works.length === 1 ? 'work' : 'works'}`;
 
-function Home() {
-    const getFirstImageByCategory = (category) => {
-    console.log(`Looking for category: ${category}`);
-    
-    // First try to find artwork in the data
-    const artwork = artworks.find(art => art.category.toLowerCase() === category.toLowerCase());
-    
-    if (artwork && artwork.src) {
-      console.log(`Found artwork for ${category}:`, artwork.src);
-      
-      // Replace spaces with underscores in the image URL
-      const formattedSrc = artwork.src.replace(/\s+/g, '_');
-      console.log(`Formatted source for ${category}:`, formattedSrc);
-      return formattedSrc;
-    }
-    
-    // If not found in artwork data, try the fallback with spaces replaced
-    console.log(`No artwork found for ${category}, using fallback`);
-    const fallbackPath = process.env.PUBLIC_URL + `/imgs/${category}-fallback.jpg`.replace(/\s+/g, '_');
-    
-    return fallbackPath;
-  };
+function CollectionLink({ collection }) {
+  return (
+    <Link to={collection.href} className="text-link">
+      {collection.label}
+    </Link>
+  );
+}
 
-  const heroImage = process.env.PUBLIC_URL + getFirstImageByCategory('houses');
-  const firstImageCar = process.env.PUBLIC_URL + '/imgs/cars/car1.png'.replace(/\s+/g, '_');
-  const firstImageAnimal = process.env.PUBLIC_URL + 'imgs/animals/dog1.PNG'.replace(/\s+/g, '_');
-  const firstImageHouse = process.env.PUBLIC_URL + 'imgs/houses/IMG_4886.HEIC'.replace(/\s+/g, '_');
-  
+// A picture that opens in the viewer.
+function Picture({ work, sizes, priority }) {
+  const { open } = useViewer();
+  return (
+    <button
+      type="button"
+      className="home-picture"
+      data-work={work.key}
+      aria-label={openLabel(work)}
+      onClick={(event) => open(work, event.currentTarget)}
+    >
+      <ArtImage work={work} sizes={sizes} priority={priority} alt="" />
+    </button>
+  );
+}
 
-  const [activeTab, setActiveTab] = useState(null);
+function Opening() {
+  const { ready, byKey, picks } = useArt();
+  const { open } = useViewer();
+  const lead = picks.opening[0];
+  const detail = picks.paint.length ? picks.paint[0].detail : null;
 
-  // Debug artworks data on component mount
-  useEffect(() => {
-    // console.log("Full artworks data:", artworks);
-  }, []);
-  
-  // Filter artworks based on active tab
-  const filteredArtworks = activeTab 
-    ? artworks.filter(art => art.category === activeTab)
-    : [];
-    
-  // Modified function to handle spaces in filenames
+  const style = {};
+  if (lead && lead.pair) {
+    const [left, right] = lead.pair.gutter;
+    style['--sheet'] = lead.width / lead.height;
+    style['--seam'] = (left + right) / 2 / lead.width;
+  }
 
+  let picture = null;
+  if (lead && lead.pair) {
+    // Always whole: the photograph and the painting together.
+    picture = (
+      <>
+        <Picture work={lead} sizes="(min-width: 1024px) min(65vw, 1120px), (min-width: 700px) 94vw, 100vw" priority />
+        <div className="opening-links">
+          <CollectionLink collection={byKey[lead.category]} />
+          <button type="button" className="text-link" onClick={(event) => open(lead, event.currentTarget)}>
+            Open full work
+          </button>
+        </div>
+      </>
+    );
+  } else if (lead) {
+    picture = (
+      <>
+        <Picture work={lead} sizes="(min-width: 1024px) 65vw, 100vw" priority />
+        <CollectionLink collection={byKey[lead.category]} />
+      </>
+    );
+  } else if (ready) {
+    picture = (
+      <div className="opening-empty">
+        <p>The gallery is being updated. Please come back soon.</p>
+        <Link to="/about" className="text-link">
+          About
+        </Link>
+        <Link to="/newsletter" className="text-link">
+          Newsletter
+        </Link>
+        <Link to="/contact" className="text-link">
+          Contact
+        </Link>
+      </div>
+    );
+  }
 
   return (
-    <div className="home-page">
-      <section className="hero" style={{ backgroundImage: `url(${heroImage})` }}>
-        <div className="overlay">
-          <h1>Anna Kolb</h1>
-          <p className="tagline">Where Color Meets Imagination</p>
-        </div>
-      </section>
+    <section className="opening" aria-label="Anna Kolb">
+      <div className={`opening-spread${lead && !lead.pair ? ' is-whole' : ''}`} style={style}>
+        <Wordmark detail={detail} />
+        {picture || <div className="opening-waiting" />}
+      </div>
+    </section>
+  );
+}
 
-      <section className="intro">
-        <p>
-          Welcome to my studio—an explosion of vibrant palettes and whimsical
-          forms. Choose a category below to explore my artwork and let each piece tell you its
-          story.
-        </p>
-      </section>
+function Home() {
+  const { ready, byKey, picks } = useArt();
+  const car = picks.cars[0];
+  const landscape = picks.landscapes[0];
 
-      {/* Large category cards instead of small buttons */}
-      {!activeTab ? (
-        <div className="category-cards">
-          <div 
-            className="category-card"
-            style={{ backgroundImage: `url(${firstImageHouse})` }}
-            onClick={() => setActiveTab('houses')}
-          >
-            <div className="category-overlay">
-              <h2>House Paintings</h2>
-            </div>
+  return (
+    <div className="home">
+      <Opening />
+
+      {car && (
+        <section className="home-car" aria-labelledby="home-cars">
+          <div className="home-margin">
+            <h2 id="home-cars">
+              <CollectionLink collection={byKey[car.category]} />
+            </h2>
+            <p>{count(byKey[car.category])}</p>
           </div>
-          
-          <div 
-            className="category-card"
-            style={{ backgroundImage: `url(${firstImageAnimal})` }}
-            onClick={() => setActiveTab('animals')}
-          >
-            <div className="category-overlay">
-              <h2>Animals</h2>
-            </div>
+          <Picture work={car} sizes="100vw" />
+        </section>
+      )}
+
+      {landscape && (
+        <section className="home-landscape" aria-labelledby="home-more">
+          <div className="home-margin">
+            <h2 id="home-more">
+              <CollectionLink collection={byKey[landscape.category]} />
+            </h2>
+            <p>{count(byKey[landscape.category])}</p>
           </div>
-          
-          <div 
-            className="category-card"
-            style={{ backgroundImage: `url(${firstImageCar})` }}
-            onClick={() => setActiveTab('cars')}
-          >
-            <div className="category-overlay">
-              <h2>Cars</h2>
-            </div>
+          <div className="landscape-stage">
+            <Picture work={landscape} sizes="(min-width: 700px) 100vh, 100vw" />
           </div>
-        </div>
-      ) : (
-        <>
-          <div className="gallery-header">
-            <h2>{activeTab.charAt(0).toUpperCase() + activeTab.slice(1)}</h2>
-            <button className="back-button" onClick={() => setActiveTab(null)}>
-              Back to Categories
-            </button>
-          </div>
-          <Gallery art={filteredArtworks} />
-        </>
+        </section>
+      )}
+
+      {ready && (
+        <section className="home-index" aria-labelledby="home-all">
+          <h2 id="home-all">Artwork</h2>
+          <CollectionIndex compact />
+          <Link to="/contact" className="text-link">
+            Ask about a portrait
+          </Link>
+        </section>
       )}
     </div>
   );

@@ -1,204 +1,199 @@
-.home-page {
-  animation: fadeIn 1s ease;
+/* ---- The opening: her name over the seam between the two faces ----
+   --spread is the width of the whole sheet. Each word is as wide as one face, and in this typeface
+   ANNA and KOLB are both 3.11 times their font size, so the size follows from the spread. */
+.opening {
+  container-type: inline-size;
+  padding: 40px var(--gutter) 0;
 }
 
-.hero {
-  position: relative;
-  height: 100vh;
-  filter: brightness(1.5);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background-position: center;
-  background-size: cover;
-  background-repeat: no-repeat;
+.opening-spread {
+  --sheet: 1.79;
+  --seam: 0.5;
+  --spread: 100cqi;
+  --stage-h: calc(var(--spread) / var(--sheet));
+  width: var(--spread);
+  margin: 0 auto;
 }
 
-
-.hero::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: rgba(0, 0, 0, 0.4);
-  backdrop-filter: blur(2px);
-}
-
-.overlay {
-  position: relative;
-  text-align: center;
-  color: #fff;
-  z-index: 1;
-}
-
-.hero h1 {
-  margin: 0;
-  font-size: 4rem;
-  /* background: linear-gradient(45deg, #ff6ef8, #7873f5); */
-  background: linear-gradient(45deg, #ffffff, #8e8cb9);
-
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.4);
-}
-
-.tagline {
-  font-size: 1.5rem;
-  margin-top: 0.5em;
-  background: linear-gradient(45deg,#8e8cb9,  #ffffff);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-}
-
-.intro {
-  max-width: 800px;
-  margin: 3em auto;
-  font-size: 1.2rem;
-  text-align: center;
-  color: #444;
-  line-height: 1.6;
-}
-
-/* Gallery tabs */
-.gallery-tabs {
-  display: flex;
-  justify-content: center;
-  margin: 1em 0 2em;
-  gap: 0.5em;
-  flex-wrap: wrap;
-}
-
-.gallery-tabs button {
-  background: #f0f0f0;
-  border: none;
-  padding: 0.75em 1.5em;
-  border-radius: 25px;
-  font-size: 1rem;
-  font-weight: 500;
-  color: #555;
-  cursor: pointer;
-  transition: all 0.2s ease;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-}
-
-.gallery-tabs button:hover {
-  background: #e6e6e6;
-  transform: translateY(-2px);
-  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
-}
-
-.gallery-tabs button.active {
-  /* background: linear-gradient(45deg, #ff6ef8, #7873f5); */
-  color: white;
-  box-shadow: 0 4px 10px rgba(120, 115, 245, 0.4);
-}
-
-/* Category Cards - large buttons with background images */
-.category-cards {
+.wordmark {
   display: grid;
-  grid-template-columns: 1fr;
-  gap: 1.5rem;
-  max-width: 1200px;
-  margin: 0 auto 3rem;
-  padding: 0 1rem;
+  grid-template-columns: 1fr 1fr;
+  column-gap: 2.5%;
+  margin-bottom: 20px;
+  /* A seam that is not in the middle moves the name with it. */
+  transform: translateX(calc((var(--seam) - 0.5) * var(--spread)));
+  font-size: calc(var(--spread) * 0.1565);
+  font-weight: 900;
+  letter-spacing: 0;
+  line-height: 0.76;
 }
 
-@media (min-width: 768px) {
-  .category-cards {
-    grid-template-columns: repeat(3, 1fr);
-  }
+.wordmark span:first-child {
+  justify-self: end;
 }
 
-.category-card {
-  position: relative;
-  height: 250px;
-  border-radius: 8px;
-  overflow: hidden;
-  background-size: cover;
+.wordmark span:last-child {
+  justify-self: start;
+}
+
+/* The background only reaches as far as the box, so the box is a little taller than the letters. */
+.wordmark .is-painted {
+  margin: -0.12em 0;
+  padding: 0.12em 0;
+  background-color: var(--ink);
   background-position: center;
-  background-repeat: no-repeat;
-  cursor: pointer;
-  transition: transform 0.3s ease;
-  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+  background-size: cover;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
 }
 
-/* Optional: Add hover effect */
-.category-card:hover {
-  transform: translateY(-5px);
+.opening-waiting {
+  height: calc(var(--stage-h) + 64px);
 }
 
-.category-overlay {
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  background: linear-gradient(transparent, rgba(0, 0, 0, 0.7));
-  padding: 2rem 1rem 1rem;
-  color: white;
-  text-align: center;
-  transition: padding 0.3s ease;
-}
-
-.category-card:hover .category-overlay {
-  padding-bottom: 1.5rem;
-}
-
-.category-overlay h2 {
-  margin: 0;
-  font-size: 1.8rem;
-  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
-}
-
-/* Gallery header with back button */
-.gallery-header {
+.opening-links {
   display: flex;
-  justify-content: space-between;
+  flex-wrap: wrap;
   align-items: center;
-  margin: 0 auto 2rem;
-  max-width: 1200px;
-  padding: 0 1rem;
+  justify-content: space-between;
+  column-gap: 16px;
+  min-height: 56px;
+  margin-top: 8px;
 }
 
-.gallery-header h2 {
-  margin: 0;
-  font-size: 2rem;
-  color: #333;
-}
-
-.back-button {
-  background: #f0f0f0;
-  border: none;
-  padding: 0.6em 1.2em;
-  border-radius: 25px;
+.opening-links .text-link {
   font-size: 1rem;
-  cursor: pointer;
-  transition: all 0.2s ease;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  white-space: nowrap;
 }
 
-.back-button:hover {
-  background: #e0e0e0;
-  transform: translateY(-2px);
-  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
-}
-
-/* Responsive adjustments */
-@media (max-width: 600px) {
-  .gallery-tabs {
-    flex-direction: column;
-    align-items: center;
-  }
-  
-  .gallery-tabs button {
-    width: 80%;
-    margin-bottom: 0.5em;
+/* On a phone the pair runs from one edge of the screen to the other. */
+@media (max-width: 699.98px) {
+  .opening-spread:not(.is-whole) > .home-picture {
+    width: calc(100% + 2 * var(--gutter));
+    margin-left: calc(-1 * var(--gutter));
   }
 }
 
-@keyframes fadeIn {
-  from {
-    opacity: 0;
+.opening-spread.is-whole {
+  --stage-h: 70svh;
+}
+
+.opening-spread.is-whole .art-image {
+  width: min(100%, calc(var(--stage-h) * var(--ratio, 1.5)));
+  margin: 0 auto;
+}
+
+.opening-empty {
+  padding: 40px 0;
+}
+
+.opening-empty .text-link {
+  margin-right: 28px;
+}
+
+@media (min-width: 700px) {
+  .opening {
+    padding-top: 28px;
   }
-  to {
-    opacity: 1;
+}
+
+/* Name, sheet and controls fit one screen where they can. */
+@media (min-width: 1024px) {
+  .opening-spread {
+    --spread: clamp(560px, min(74cqi, calc((100svh - var(--header) - 140px) / (1 / var(--sheet) + 0.12))), 1120px);
+  }
+}
+
+/* ---- After the cat ---- */
+.home-picture {
+  display: block;
+  width: 100%;
+}
+
+.home-picture:focus-visible {
+  outline-offset: -3px;
+}
+
+.home-margin {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  width: 100%;
+  max-width: calc(var(--measure) + 2 * var(--gutter));
+  margin: 0 auto;
+  padding: 0 var(--gutter) 12px;
+}
+
+.home-margin h2 .text-link {
+  color: var(--ink);
+  font-weight: inherit;
+}
+
+.home-margin h2 .text-link:hover {
+  color: var(--accent);
+}
+
+.home-margin p {
+  color: var(--secondary);
+  font-size: 1rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.home-car {
+  --accent: #96251e;
+  padding-top: var(--section);
+}
+
+.home-landscape {
+  --accent: #174462;
+  padding-top: var(--section);
+}
+
+.landscape-stage {
+  display: grid;
+  place-items: center;
+  min-height: calc(100vh - var(--header));
+  min-height: calc(100svh - var(--header));
+}
+
+.landscape-stage .art-image {
+  width: min(100%, calc((100svh - var(--header)) * var(--ratio, 1)));
+  margin: 0 auto;
+}
+
+/* On a phone a screen-high stage would leave bands of empty white around a wide picture. */
+@media (max-width: 699.98px) {
+  .landscape-stage {
+    min-height: 0;
+  }
+}
+
+.home-index {
+  max-width: calc(var(--measure) + 2 * var(--gutter));
+  margin: 0 auto;
+  padding: var(--section) var(--gutter);
+}
+
+.home-index h2 {
+  margin-bottom: 20px;
+}
+
+.home-index > .text-link {
+  margin-top: 28px;
+}
+
+/* ---- Paper and high contrast ---- */
+@media print {
+  .wordmark .is-painted {
+    background: none !important;
+    color: var(--ink);
+  }
+}
+
+@media (forced-colors: active) {
+  .wordmark .is-painted {
+    background: none !important;
+    color: CanvasText;
   }
 }

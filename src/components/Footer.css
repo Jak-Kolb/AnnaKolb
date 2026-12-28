@@ -1,24 +1,32 @@
+/* The same outer margin as a page. */
 .footer {
-  text-align: center;
-  padding: 2em 1em;
-  /* background: linear-gradient(90deg, #7873f5, #ff6ec4); */
-  color: #fff;
-  margin-top: 2em;
+  max-width: calc(var(--measure) + 2 * var(--gutter));
+  margin: 0 auto;
+  padding: 0 var(--gutter) calc(32px + env(safe-area-inset-bottom, 0px));
 }
 
-.footer-newsletter {
-  max-width: 520px;
-  margin: 0 auto 1.5em;
-  color: #444;
-}
-
-.footer-newsletter p {
-  margin: 0 0 1em;
-  font-size: 1rem;
-  line-height: 1.5;
+.footer-inner {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  padding-top: 24px;
+  border-top: 1px solid var(--hairline);
 }
 
 .footer-copy {
-  margin: 0;
-  color: #888;
+  color: var(--secondary);
+  font-size: 0.9375rem;
+}
+
+@media (min-width: 700px) {
+  .footer-inner {
+    flex-direction: row;
+    align-items: flex-end;
+    justify-content: space-between;
+  }
+
+  .footer-copy {
+    margin-left: auto;
+    padding-bottom: 12px;
+  }
 }
