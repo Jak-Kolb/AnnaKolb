@@ -15,6 +15,12 @@ export function altFor(work, view = 'both') {
   return work.alt || work.label;
 }
 
+// The name of a button that opens a work in the viewer.
+export function openLabel(work) {
+  if (work.alt) return `Open full work: ${work.alt}`;
+  return `Open ${work.label.charAt(0).toLowerCase()}${work.label.slice(1)}`;
+}
+
 // One picture, whole or one side of a pair. It never crops: a side is cut at the white seam only.
 // `sizes` describes the whole sheet, so asking for a side means its slot's width × sheetScale(work).
 export default function ArtImage({ work, sizes = '100vw', priority = false, view = 'both', alt, onError }) {

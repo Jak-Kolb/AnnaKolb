@@ -1,3 +1,7 @@
 .gallery-page {
   min-height: 80vh;
 }
+
+.gallery-page .page-title {
+  margin-bottom: clamp(20px, 2.6vw, 40px);
+}

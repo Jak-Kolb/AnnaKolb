@@ -1,4 +1,182 @@
+/* ---- The opening: her name over the seam between the two faces ----
+   --spread is the width of the whole sheet. Each word is as wide as one face, and in this typeface
+   ANNA and KOLB are both 3.11 times their font size, so the size follows from the spread. */
+.opening {
+  container-type: inline-size;
+  padding: 20px var(--gutter) 0;
+}
+
+.opening-spread {
+  --sheet: 1.79;
+  --pane: 0.89;
+  --seam: 0.5;
+  --spread: 100cqi;
+  --stage-h: calc(var(--spread) / var(--pane));
+  width: var(--spread);
+  margin: 0 auto;
+}
+
 .wordmark {
-  font-size: 104px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: 2.5%;
+  margin-bottom: 14px;
+  font-size: calc(var(--spread) * 0.1565);
   font-weight: 900;
+  letter-spacing: 0;
+  line-height: 0.76;
+}
+
+.wordmark span:first-child {
+  justify-self: end;
+}
+
+.wordmark span:last-child {
+  justify-self: start;
+}
+
+/* The background only reaches as far as the box, so the box is a little taller than the letters. */
+.wordmark .is-painted {
+  margin: -0.12em 0;
+  padding: 0.12em 0;
+  background-color: var(--ink);
+  background-position: center;
+  background-size: cover;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.opening-waiting {
+  height: calc(var(--stage-h) + 112px);
+}
+
+.opening-spread.is-whole {
+  --stage-h: 70svh;
+}
+
+.opening-spread.is-whole .art-image {
+  width: min(100%, calc(var(--stage-h) * var(--ratio, 1.5)));
+  margin: 0 auto;
+}
+
+.opening-empty {
+  padding: 40px 0;
+}
+
+.opening-empty .text-link {
+  margin-right: 28px;
+}
+
+@media (min-width: 700px) {
+  .opening {
+    padding-top: 28px;
+  }
+
+  .opening-spread {
+    --stage-h: calc(var(--spread) / var(--sheet));
+  }
+
+  .wordmark {
+    margin-bottom: 20px;
+    /* A seam that is not in the middle moves the name with it. */
+    transform: translateX(calc((var(--seam) - 0.5) * var(--spread)));
+  }
+
+  .opening-waiting {
+    height: calc(var(--stage-h) + 64px);
+  }
+}
+
+/* Name, sheet and controls fit one screen where they can. */
+@media (min-width: 1024px) {
+  .opening-spread {
+    --spread: clamp(560px, min(74cqi, calc((100svh - var(--header) - 140px) / (1 / var(--sheet) + 0.12))), 1120px);
+  }
+}
+
+/* ---- After the cat ---- */
+.home-picture {
+  display: block;
+  width: 100%;
+}
+
+.home-picture:focus-visible {
+  outline-offset: -3px;
+}
+
+.home-margin {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  width: 100%;
+  max-width: calc(var(--measure) + 2 * var(--gutter));
+  margin: 0 auto;
+  padding: 0 var(--gutter) 12px;
+}
+
+.home-margin h2 .text-link {
+  color: var(--ink);
+  font-weight: inherit;
+}
+
+.home-margin h2 .text-link:hover {
+  color: var(--accent);
+}
+
+.home-margin p {
+  color: var(--secondary);
+  font-size: 1rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.home-car {
+  --accent: #96251e;
+  padding-top: var(--section);
+}
+
+.home-landscape {
+  --accent: #174462;
+  padding-top: var(--section);
+}
+
+.landscape-stage {
+  display: grid;
+  place-items: center;
+  min-height: calc(100vh - var(--header));
+  min-height: calc(100svh - var(--header));
+}
+
+.landscape-stage .art-image {
+  width: min(100%, calc((100svh - var(--header)) * var(--ratio, 1)));
+  margin: 0 auto;
+}
+
+.home-index {
+  max-width: calc(var(--measure) + 2 * var(--gutter));
+  margin: 0 auto;
+  padding: var(--section) var(--gutter);
+}
+
+.home-index h2 {
+  margin-bottom: 20px;
+}
+
+.home-index > .text-link {
+  margin-top: 28px;
+}
+
+/* ---- Paper and high contrast ---- */
+@media print {
+  .wordmark .is-painted {
+    background: none !important;
+    color: var(--ink);
+  }
+}
+
+@media (forced-colors: active) {
+  .wordmark .is-painted {
+    background: none !important;
+    color: CanvasText;
+  }
 }

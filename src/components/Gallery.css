@@ -1,16 +1,98 @@
+/* Every picture is whole. --tallest is the most height one may take. */
 .gallery {
+  --tallest: 76svh;
   display: grid;
-  gap: 48px var(--gap);
+  gap: 36px var(--gap);
 }
 
-.gallery button {
+.gallery-picture {
   display: block;
   width: 100%;
 }
 
+.gallery .art-image {
+  width: min(100%, calc(var(--tallest) * var(--ratio, 1)));
+  margin: 0 auto;
+}
+
+.gallery p {
+  max-width: 36em;
+  margin-top: 12px;
+  color: var(--secondary);
+}
+
+.gallery-more {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px 32px;
+  margin-top: clamp(32px, 4vw, 56px);
+}
+
+.gallery-more p {
+  color: var(--secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.gallery-more .gallery {
+  width: 100%;
+}
+
+.gallery-empty {
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+}
+
 @media (min-width: 700px) {
   .gallery {
-    grid-template-columns: 1fr 1fr;
+    --tallest: 80svh;
+    grid-template-columns: repeat(12, 1fr);
+    row-gap: clamp(48px, 5vw, 80px);
+  }
+
+  .gallery > li {
+    grid-column: span 6;
+  }
+
+  /* Cars park on the same line. */
+  .gallery.is-cars {
+    align-items: end;
+  }
+
+  .gallery.is-mixed {
+    align-items: center;
+  }
+
+  .gallery.is-mixed > li:nth-child(4n + 1),
+  .gallery.is-mixed > li:nth-child(4n) {
+    grid-column: span 5;
+  }
+
+  .gallery.is-mixed > li:nth-child(4n + 2),
+  .gallery.is-mixed > li:nth-child(4n + 3) {
+    grid-column: span 7;
+  }
+
+  .gallery.is-abstract {
+    align-items: start;
+  }
+
+  .gallery.is-abstract .art-image,
+  .gallery.is-canvas .art-image {
+    margin: 0;
+  }
+
+  .gallery.is-canvas > li {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (min-width: 1024px) {
+  .gallery.is-canvas > li {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: var(--gap);
     align-items: center;
   }
 }

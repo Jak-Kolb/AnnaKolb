@@ -1,0 +1,92 @@
+.pet-wall {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+  align-items: end;
+}
+
+.wall-tile {
+  container-type: inline-size;
+  min-width: 0;
+}
+
+.wall-tile.is-wide,
+.wall-tile.is-large,
+.wall-tile.is-odd {
+  grid-column: span 2;
+}
+
+.wall-picture {
+  display: block;
+  width: 100%;
+}
+
+.wall-picture .pair-stage {
+  --stage-h: calc(100cqi / var(--pane));
+}
+
+/* A face on its own row stays a face, not a poster. */
+.wall-tile.is-odd {
+  padding: 0 12%;
+}
+
+.wall-turn {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  color: var(--secondary);
+  font-size: 0.9375rem;
+  text-align: left;
+}
+
+.wall-turn:hover,
+.wall-turn:focus-visible {
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: var(--violet);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.3em;
+}
+
+/* Wide sheets have no button, so they keep the same line as the faces beside them. */
+.wall-tile.is-wide {
+  padding-bottom: 44px;
+}
+
+@media (min-width: 700px) {
+  .pet-wall {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+  }
+
+  .wall-tile.is-odd {
+    grid-column: auto;
+    padding: 0;
+  }
+
+  .wall-tile.is-large {
+    grid-row: span 2;
+  }
+
+  .wall-tile:not(.is-wide):not(.is-large):nth-child(3n) {
+    padding: 0 5%;
+  }
+}
+
+@media (min-width: 1024px) {
+  .pet-wall {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+@media (min-width: 1280px) {
+  .pet-wall {
+    grid-template-columns: repeat(5, 1fr);
+  }
+}
+
+@media (min-width: 1440px) {
+  .pet-wall {
+    grid-template-columns: repeat(6, 1fr);
+  }
+}

@@ -9,7 +9,7 @@ function CollectionPage({ collectionKey }) {
   return (
     <div className="page gallery-page">
       <h1 className="page-title">{collection.label}</h1>
-      <Gallery collection={collection} />
+      <Gallery key={collectionKey} collection={collection} />
     </div>
   );
 }
