@@ -17,7 +17,7 @@ function Artwork() {
       {ready && chosen && <p role="status">That collection is no longer available.</p>}
       <CollectionIndex />
       {ready && (
-        <Link to="/abstract-art" className="text-link artwork-onward">
+        <Link to="/abstract-art" className="text-link">
           Abstract Art
         </Link>
       )}

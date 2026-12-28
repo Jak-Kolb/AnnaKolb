@@ -72,3 +72,8 @@
   min-height: 56px;
   padding: 6px 0;
 }
+
+/* The link to the rest of the art, after the pictures or their names */
+.collection-index:not(.is-compact) + .text-link {
+  margin-top: 56px;
+}

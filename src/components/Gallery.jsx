@@ -62,13 +62,10 @@ function MoreFiles({ collection }) {
 }
 
 // Everything in one collection, twelve works at a time.
-// `art` is what the pages passed before CollectionPage. It goes once they use that.
-function Gallery({ collection: given, art }) {
-  const { ready, byKey } = useArt();
+function Gallery({ collection }) {
+  const { ready } = useArt();
   const { open, currentKey } = useViewer();
-  const collection = given || (art && art.length ? byKey[art[0].category] : null);
-  const key = collection ? collection.key : '';
-  const works = collection ? collection.works : [];
+  const { key, works } = collection;
 
   const [count, setCount] = useState(() => shownCounts.get(key) || BATCH);
   const added = useRef(null);
@@ -92,7 +89,7 @@ function Gallery({ collection: given, art }) {
     if (first) first.focus({ preventScroll: true });
   }, [shown]);
 
-  if (!collection || !ready) return null;
+  if (!ready) return null;
 
   const isAbstract = collection.layout === 'abstract' || collection.layout === 'canvas';
   const back = (
