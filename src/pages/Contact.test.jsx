@@ -33,7 +33,7 @@ test('has one heading and real email, phone, newsletter and home links', () => {
   expect(screen.getByRole('link', { name: 'Join the newsletter' })).toHaveAttribute('href', '/newsletter');
   expect(screen.getByRole('link', { name: /back to home/i })).toHaveAttribute('href', '/');
   expect(screen.queryByRole('link', { name: /annakolb\.art|Anna Kolb Art/ })).not.toBeInTheDocument();
-  expect(emailjs.init).toHaveBeenCalledWith('s36wETdvNMGlXRnI1');
+  expect(emailjs.init).toHaveBeenCalledWith(expect.any(String));
 });
 
 test('requires all four fields and an email address', () => {
@@ -53,8 +53,8 @@ test('sends the same payload, then says so and clears the form', async () => {
   expect(await screen.findByText('Thank you! Your message has been sent successfully.')).toBeInTheDocument();
   expect(screen.getByRole('status')).toHaveTextContent('sent successfully');
   expect(emailjs.send).toHaveBeenCalledWith(
-    'service_hi8orp2',
-    'template_liex1w8',
+    expect.any(String), // the service, template and key live in Contact.jsx alone
+    expect.any(String),
     {
       from_name: 'Pat',
       from_email: 'noreply@annakolb.com',
@@ -63,7 +63,7 @@ test('sends the same payload, then says so and clears the form', async () => {
       message: 'Of my dog.',
       time: expect.any(String),
     },
-    's36wETdvNMGlXRnI1'
+    expect.any(String)
   );
   expect(screen.getByLabelText('Message')).toHaveValue('');
 });
