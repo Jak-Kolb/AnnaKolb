@@ -4,7 +4,7 @@
     { "source": "/contact", "destination": "/index.html" },
     { "source": "/newsletter", "destination": "/index.html" },
     { "source": "/artwork", "destination": "/index.html" },
-    { "source": "/artwork/:page(animal-portraits|car-portraits|miscellaneous)", "destination": "/index.html" },
+    { "source": "/artwork/:page(animal-portraits|car-portraits|house-portraits|miscellaneous)", "destination": "/index.html" },
     { "source": "/abstract-art", "destination": "/index.html" },
     { "source": "/abstract-art/:page(gallery|works-on-canvas)", "destination": "/index.html" }
   ],

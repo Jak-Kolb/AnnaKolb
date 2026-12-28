@@ -14,6 +14,12 @@
   margin: 8px 0 32px;
 }
 
+.about-figure img {
+  width: 100%;
+  height: auto;
+  margin: 0 auto;
+}
+
 .about-contact {
   justify-self: start;
 }
@@ -47,7 +53,15 @@
     grid-column: 1 / 7;
   }
 
+  /* Level with the heading, and short enough to end within the screen. */
   .about-page > .about-figure {
     grid-column: 8 / -1;
+    padding-top: 0;
+  }
+
+  .about-figure img {
+    width: auto;
+    max-height: max(360px, calc(100svh - var(--header) - clamp(32px, 5vw, 72px) - 24px));
+    margin: 0 0 0 auto;
   }
 }

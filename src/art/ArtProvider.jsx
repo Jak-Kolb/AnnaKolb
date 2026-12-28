@@ -1,11 +1,11 @@
 import React, { createContext, useContext, useEffect, useMemo, useState } from 'react';
 import artworks from '../data/artworks';
-import { notes, picks } from '../data/notes';
+import { housePortraits, notes, picks } from '../data/notes';
 import { buildLibrary, loadCatalog } from './catalog';
 
 const PATIENCE = 8000; // then carry on with the original files
 
-const EMPTY = { ready: false, ...buildLibrary({ artworks: [], catalog: null, notes, picks }) };
+const EMPTY = { ready: false, ...buildLibrary({ artworks: [], catalog: null, notes, picks, housePortraits }) };
 const ArtContext = createContext(EMPTY);
 
 export function ArtProvider({ children }) {
@@ -25,7 +25,7 @@ export function ArtProvider({ children }) {
   }, []);
 
   const value = useMemo(
-    () => (catalog === undefined ? EMPTY : { ready: true, ...buildLibrary({ artworks, catalog, notes, picks }) }),
+    () => (catalog === undefined ? EMPTY : { ready: true, ...buildLibrary({ artworks, catalog, notes, picks, housePortraits }) }),
     [catalog]
   );
   return <ArtContext.Provider value={value}>{children}</ArtContext.Provider>;

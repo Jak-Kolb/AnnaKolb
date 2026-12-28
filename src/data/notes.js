@@ -20,7 +20,20 @@ const AURORA = '20277520b0a3dc28845c147f076049c1a7a9ec71883865ad56ce6f4db498d381
 const AUTUMN_TREES = '6695ff30244c1c9624e4385301893624c2126b3b28b69166d64cbf204c131511';
 const WAVE = '9571b6b52e33e0f293c77d111945e4ae35fb5bb7ac0d1a969957948b0870a858';
 
+// Pieces in the "houses" folder that are house portraits. The rest of that folder, new uploads
+// included, is miscellaneous.
+const SNOW_HOUSE = '98b07ef54d2f4c684c8dd3c20d7bebb01cd673eb4427610e00021be1ae265302';
+const WREATH_HOUSE = 'd0dd7c3fe4cc05b16da23ff1723e33ace3af9506beb5bea300a10a4eb44f3275';
+const BRICK_HOUSE = 'c50ddca539ce73e07ee79e8e7abd9994c161ced28482d3411ba9a8a5a65a7312';
+const CAKE_SHOP = '5840bbe7d7894caade642c8e446bc3a3ca6f030ebb30c76fc16a0403195335d4';
+
+export const housePortraits = [SNOW_HOUSE, WREATH_HOUSE, BRICK_HOUSE, CAKE_SHOP];
+
 export const notes = {
+  [SNOW_HOUSE]: { alt: 'A watercolor of a brown stone house in snow, with lit yellow windows and bare trees.' },
+  [WREATH_HOUSE]: { alt: 'A watercolor of a cream house with a wreath and red bow on its door, among green trees.' },
+  [BRICK_HOUSE]: { alt: 'A photograph of a red brick house with red shutters, beside its watercolor portrait.' },
+  [CAKE_SHOP]: { alt: 'A painting of the white front of the Cake Bake Shop, with two gables and two planters.' },
   [TUXEDO_CAT]: {
     alt: 'A photograph of a wide-eyed black and white cat with a pink nose, beside its watercolor portrait.',
     photoAlt: 'A black and white cat with a pink nose and wide green eyes, its head tilted a little.',
@@ -60,6 +73,5 @@ export const picks = {
   opening: [TUXEDO_CAT, SUN_DOG, SHAGGY_DOG],
   cars: [RED_CAR, TURQUOISE_TRUCK],
   landscapes: [AURORA, CHOPPY_SEA],
-  about: [PINK_FLOWERS, MUSHROOMS],
   paint: [PINK_FLOWERS, WAVE, AURORA, AUTUMN_TREES],
 };

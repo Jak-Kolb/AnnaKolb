@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import PortraitView from './PortraitView';
+import { PairStage, ViewSwitch } from './PortraitView';
 
 const work = {
   key: 'animals-cat',
@@ -17,39 +17,19 @@ const work = {
   pair: { paintSide: 'right', gutter: [587, 592], photoAlt: 'The cat', paintingAlt: 'The painting' },
 };
 
-const pressed = () =>
-  screen
-    .getAllByRole('button', { pressed: true })
-    .map((button) => button.textContent);
-
-test('switches between the photo, both and the painting', () => {
-  render(<PortraitView work={work} onOpen={() => {}} />);
+test('the switch says which view is showing and asks for another', () => {
+  const onChange = jest.fn();
+  render(<ViewSwitch view="both" onChange={onChange} />);
 
   expect(screen.getByRole('group', { name: 'Portrait view' })).toBeInTheDocument();
-  expect(pressed()).toEqual(['Both']);
+  expect(screen.getByRole('button', { pressed: true })).toHaveTextContent('Both');
   userEvent.click(screen.getByRole('button', { name: 'Photo' }));
-  expect(pressed()).toEqual(['Photo']);
-  userEvent.click(screen.getByRole('button', { name: 'Painting' }));
-  expect(pressed()).toEqual(['Painting']);
+  expect(onChange).toHaveBeenCalledWith('photo');
 });
 
 test('uses one file for every view', () => {
-  const { container } = render(<PortraitView work={work} onOpen={() => {}} />);
+  const { container } = render(<PairStage work={work} view="both" sizes="100vw" />);
   const images = [...container.querySelectorAll('img')];
   expect(images).toHaveLength(3);
   expect(new Set(images.map((image) => `${image.getAttribute('srcset')} ${image.getAttribute('sizes')}`)).size).toBe(1);
-});
-
-test('opens the whole work from the picture and from the link below it', () => {
-  const onOpen = jest.fn();
-  render(<PortraitView work={work} onOpen={onOpen} />);
-
-  const picture = screen.getByRole('button', { name: 'Open full work: A cat beside its painting' });
-  const link = screen.getByRole('button', { name: 'Open full work' });
-  userEvent.click(picture);
-  userEvent.click(link);
-  expect(onOpen.mock.calls).toEqual([
-    [work, picture],
-    [work, link],
-  ]);
 });

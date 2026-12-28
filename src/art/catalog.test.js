@@ -1,4 +1,5 @@
 import { buildLibrary, publicAsset, rawKey } from './catalog';
+import { housePortraits as listed } from '../data/notes';
 
 const HASH = (letter) => letter.repeat(64);
 
@@ -22,14 +23,15 @@ const entry = (letter, more = {}) => ({
 
 const pair = { paintSide: 'right', gutter: [595, 605] };
 
-const NO_PICKS = { opening: [], cars: [], landscapes: [], about: [], paint: [] };
+const NO_PICKS = { opening: [], cars: [], landscapes: [], paint: [] };
 
-const build = (rows, files, { notes = {}, picks = {}, base = '' } = {}) =>
+const build = (rows, files, { notes = {}, picks = {}, housePortraits = [], base = '' } = {}) =>
   buildLibrary({
     artworks: rows,
     catalog: files && { version: 1, files },
     notes,
     picks: { ...NO_PICKS, ...picks },
+    housePortraits,
     base,
   });
 
@@ -60,6 +62,7 @@ describe('collections', () => {
     expect(collections.map((c) => [c.key, c.works.length])).toEqual([
       ['animals', 0],
       ['cars', 0],
+      ['house-portraits', 0],
       ['houses', 0],
       ['abstract', 0],
       ['canvas', 0],
@@ -84,7 +87,7 @@ describe('collections', () => {
     const added = byKey['NYC_street scenes'];
     expect(added.label).toBe('NYC street scenes');
     expect(new URLSearchParams(added.href.split('?')[1]).get('collection')).toBe('NYC_street scenes');
-    expect(collections.map((c) => c.key)).toEqual(['animals', 'cars', 'houses', 'NYC_street scenes', 'abstract', 'canvas']);
+    expect(collections.map((c) => c.key)).toEqual(['animals', 'cars', 'house-portraits', 'houses', 'NYC_street scenes', 'abstract', 'canvas']);
   });
 
   test('show the same file once', () => {
@@ -175,6 +178,46 @@ describe('picks', () => {
 
   test('are simply missing when their picture is gone', () => {
     const { picks } = build([], {}, { picks: { opening: [HASH('a')], landscapes: [HASH('b')], paint: [HASH('c')] } });
-    expect(picks).toEqual({ opening: [], cars: [], landscapes: [], about: [], paint: [] });
+    expect(picks).toEqual({ opening: [], cars: [], landscapes: [], paint: [] });
+  });
+});
+
+describe('house portraits and miscellaneous', () => {
+  const files = (names) => Object.fromEntries(Object.entries(names).map(([file, letter]) => [file, entry(letter)]));
+  const groups = (names, housePortraits = [HASH('a')]) => {
+    const { byKey } = build(Object.keys(names).map((file) => row(file)), files(names), { housePortraits });
+    return [byKey['house-portraits'], byKey.houses].map((group) => group.works.map((work) => work.hash[0]).join(''));
+  };
+
+  test('split the houses folder by the list, and new uploads are miscellaneous', () => {
+    expect(groups({ 'houses/a.png': 'a', 'houses/b.png': 'b', 'houses/new.png': 'c' })).toEqual(['a', 'bc']);
+  });
+
+  test('follow folders with those names', () => {
+    expect(groups({ 'house portraits/b.png': 'b', 'Miscellaneous/c.png': 'c' })).toEqual(['b', 'c']);
+    const { collections } = build([row('House_Portraits/b.png'), row('miscellaneous/c.png')], null);
+    expect(collections.map((c) => c.key)).toEqual(['animals', 'cars', 'house-portraits', 'houses', 'abstract', 'canvas']);
+  });
+
+  test('show a picture that sits in two places once', () => {
+    expect(groups({ 'houses/a.png': 'a', 'house portraits/a.png': 'a' })).toEqual(['a', '']);
+    expect(groups({ 'houses/b.png': 'b', 'house portraits/b.png': 'b' })).toEqual(['b', '']);
+    expect(groups({ 'houses/a.png': 'a', 'miscellaneous/a.png': 'a' })).toEqual(['', 'a']);
+  });
+
+  test('keep a listed picture that moves between folders', () => {
+    expect(groups({ 'house portraits/a.png': 'a' })).toEqual(['a', '']);
+    expect(groups({ 'miscellaneous/a.png': 'a' })).toEqual(['', 'a']);
+    expect(groups({ 'cars/a.png': 'a' })).toEqual(['', '']);
+  });
+
+  test('are all miscellaneous without a catalog', () => {
+    const { byKey } = build([row('houses/a.png')], null, { housePortraits: [HASH('a')] });
+    expect([byKey['house-portraits'].works.length, byKey.houses.works.length]).toEqual([0, 1]);
+  });
+
+  test('are chosen by the whole fingerprint of each picture', () => {
+    expect(listed).toHaveLength(4);
+    listed.forEach((hash) => expect(hash).toMatch(/^[0-9a-f]{64}$/));
   });
 });

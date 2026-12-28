@@ -4,7 +4,6 @@ import { useArt } from '../art/ArtProvider';
 import { useViewer } from '../art/ViewerProvider';
 import ArtImage, { openLabel } from '../components/ArtImage';
 import CollectionIndex from '../components/CollectionIndex';
-import PortraitView from '../components/PortraitView';
 import Wordmark from '../components/Wordmark';
 import './Home.css';
 
@@ -44,13 +43,23 @@ function Opening() {
   if (lead && lead.pair) {
     const [left, right] = lead.pair.gutter;
     style['--sheet'] = lead.width / lead.height;
-    style['--pane'] = Math.min(left, lead.width - right) / lead.height;
     style['--seam'] = (left + right) / 2 / lead.width;
   }
 
   let picture = null;
   if (lead && lead.pair) {
-    picture = <PortraitView work={lead} onOpen={open} link={<CollectionLink collection={byKey[lead.category]} />} />;
+    // Always whole: the photograph and the painting together.
+    picture = (
+      <>
+        <Picture work={lead} sizes="(min-width: 1024px) min(65vw, 1120px), (min-width: 700px) 94vw, 100vw" priority />
+        <div className="opening-links">
+          <CollectionLink collection={byKey[lead.category]} />
+          <button type="button" className="text-link" onClick={(event) => open(lead, event.currentTarget)}>
+            Open full work
+          </button>
+        </div>
+      </>
+    );
   } else if (lead) {
     picture = (
       <>

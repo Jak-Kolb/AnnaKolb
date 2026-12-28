@@ -2,6 +2,7 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { useArt } from '../art/ArtProvider';
 import ArtImage from './ArtImage';
+import { isHidden } from '../art/catalog';
 import './CollectionIndex.css';
 
 const ABSTRACT = ['abstract', 'canvas'];
@@ -19,7 +20,9 @@ function CollectionIndex({ compact = false, section = 'artwork' }) {
   // Home opens with the first pick of each kind, so the index shows the second.
   const second = [picks.opening, picks.cars, picks.landscapes].map((list) => list[1] || list[0]).filter(Boolean);
   const cover = ({ key, works }) => second.find((work) => work.category === key) || works[0];
-  const shown = collections.filter((c) => ABSTRACT.includes(c.key) === (section === 'abstract'));
+  const shown = collections.filter(
+    (c) => ABSTRACT.includes(c.key) === (section === 'abstract') && !isHidden(c)
+  );
 
   return (
     <ul className={`collection-index${compact ? ' is-compact' : ''}`}>

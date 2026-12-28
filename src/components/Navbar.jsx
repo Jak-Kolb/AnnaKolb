@@ -3,6 +3,8 @@ import { createPortal } from 'react-dom';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import AKLogo from './AKLogo';
 import { useModal } from '../art/useModal';
+import { useArt } from '../art/ArtProvider';
+import { isHidden } from '../art/catalog';
 import './Navbar.css';
 
 const NAV_ITEMS = [
@@ -14,7 +16,8 @@ const NAV_ITEMS = [
       { label: 'All artwork', path: '/artwork' },
       { label: 'Animal Portraits', path: '/artwork/animal-portraits' },
       { label: 'Car Portraits', path: '/artwork/car-portraits' },
-      { label: 'Miscellaneous', path: '/artwork/miscellaneous' },
+      { label: 'House Portraits', path: '/artwork/house-portraits', group: 'house-portraits' },
+      { label: 'Miscellaneous', path: '/artwork/miscellaneous', group: 'houses' },
     ],
   },
   {
@@ -29,6 +32,13 @@ const NAV_ITEMS = [
   { label: 'Contact', path: '/contact' },
 ];
 
+// The menu without the groups that have nothing in them.
+function useNavItems() {
+  const { ready, byKey } = useArt();
+  const listed = ({ group }) => !(ready && group && isHidden(byKey[group]));
+  return NAV_ITEMS.map((item) => (item.children ? { ...item, children: item.children.filter(listed) } : item));
+}
+
 function HomeLink() {
   return (
     <Link to="/" className="navbar-home" aria-label="Anna Kolb, home">
@@ -38,6 +48,7 @@ function HomeLink() {
 }
 
 function Navbar() {
+  const items = useNavItems();
   const [openList, setOpenList] = useState(null);
   const [menuOpen, setMenuOpen] = useState(false);
   const { key } = useLocation();
@@ -79,7 +90,7 @@ function Navbar() {
 
       <nav className="navbar-wide" aria-label="Main" ref={nav}>
         <ul>
-          {NAV_ITEMS.map((item) => {
+          {items.map((item) => {
             const id = item.path.slice(1);
             const expanded = openList === id;
             return (
@@ -140,6 +151,7 @@ function Navbar() {
 }
 
 function Menu({ onClose }) {
+  const items = useNavItems();
   const dialog = useRef(null);
   useModal(dialog, onClose);
 
@@ -162,7 +174,7 @@ function Menu({ onClose }) {
       </div>
       <nav aria-label="Main">
         <ul>
-          {NAV_ITEMS.map((item) => (
+          {items.map((item) => (
             <li key={item.path}>
               {link(item.path, item.label, 'menu-link')}
               {item.children && (

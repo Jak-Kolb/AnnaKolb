@@ -3,15 +3,14 @@
    ANNA and KOLB are both 3.11 times their font size, so the size follows from the spread. */
 .opening {
   container-type: inline-size;
-  padding: 20px var(--gutter) 0;
+  padding: 40px var(--gutter) 0;
 }
 
 .opening-spread {
   --sheet: 1.79;
-  --pane: 0.89;
   --seam: 0.5;
   --spread: 100cqi;
-  --stage-h: calc(var(--spread) / var(--pane));
+  --stage-h: calc(var(--spread) / var(--sheet));
   width: var(--spread);
   margin: 0 auto;
 }
@@ -20,7 +19,9 @@
   display: grid;
   grid-template-columns: 1fr 1fr;
   column-gap: 2.5%;
-  margin-bottom: 14px;
+  margin-bottom: 20px;
+  /* A seam that is not in the middle moves the name with it. */
+  transform: translateX(calc((var(--seam) - 0.5) * var(--spread)));
   font-size: calc(var(--spread) * 0.1565);
   font-weight: 900;
   letter-spacing: 0;
@@ -48,7 +49,30 @@
 }
 
 .opening-waiting {
-  height: calc(var(--stage-h) + 112px);
+  height: calc(var(--stage-h) + 64px);
+}
+
+.opening-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  column-gap: 16px;
+  min-height: 56px;
+  margin-top: 8px;
+}
+
+.opening-links .text-link {
+  font-size: 1rem;
+  white-space: nowrap;
+}
+
+/* On a phone the pair runs from one edge of the screen to the other. */
+@media (max-width: 699.98px) {
+  .opening-spread:not(.is-whole) > .home-picture {
+    width: calc(100% + 2 * var(--gutter));
+    margin-left: calc(-1 * var(--gutter));
+  }
 }
 
 .opening-spread.is-whole {
@@ -71,20 +95,6 @@
 @media (min-width: 700px) {
   .opening {
     padding-top: 28px;
-  }
-
-  .opening-spread {
-    --stage-h: calc(var(--spread) / var(--sheet));
-  }
-
-  .wordmark {
-    margin-bottom: 20px;
-    /* A seam that is not in the middle moves the name with it. */
-    transform: translateX(calc((var(--seam) - 0.5) * var(--spread)));
-  }
-
-  .opening-waiting {
-    height: calc(var(--stage-h) + 64px);
   }
 }
 

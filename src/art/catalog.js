@@ -22,7 +22,8 @@ export function rawKey(src, base = BASE) {
 const KNOWN = [
   { key: 'animals', label: 'Animal Portraits', one: 'Animal portrait', href: '/artwork/animal-portraits', layout: 'animals', folders: ['animals'] },
   { key: 'cars', label: 'Car Portraits', one: 'Car portrait', href: '/artwork/car-portraits', layout: 'cars', folders: ['cars'] },
-  { key: 'houses', label: 'Miscellaneous', one: 'Miscellaneous work', href: '/artwork/miscellaneous', layout: 'mixed', folders: ['houses'] },
+  { key: 'house-portraits', label: 'House Portraits', one: 'House portrait', href: '/artwork/house-portraits', layout: 'mixed', folders: ['house portraits'] },
+  { key: 'houses', label: 'Miscellaneous', one: 'Miscellaneous work', href: '/artwork/miscellaneous', layout: 'mixed', folders: ['houses', 'miscellaneous'] },
   { key: 'abstract', label: 'Gallery', one: 'Abstract work', href: '/abstract-art/gallery', layout: 'abstract', folders: ['abstract', 'abstract art', 'abstract art gallery'] },
   { key: 'canvas', label: 'Works on Canvas', one: 'Work on canvas', href: '/abstract-art/works-on-canvas', layout: 'canvas', folders: ['canvas', 'works on canvas'] },
 ];
@@ -42,6 +43,10 @@ function describeFolder(folder) {
     layout: 'mixed',
   };
 }
+
+// The two groups made out of one folder stay out of the menu and the lists while they are empty.
+export const isHidden = ({ key, works, unsupported }) =>
+  (key === 'house-portraits' || key === 'houses') && !works.length && !unsupported.length;
 
 const wholeNumbers = (values) => values.every(Number.isInteger);
 
@@ -90,7 +95,7 @@ function makeWork(row, collectionKey, entry, note, base) {
 }
 
 // catalog may be null when it could not be loaded. The site then shows the original files.
-export function buildLibrary({ artworks, catalog, notes, picks, base = BASE }) {
+export function buildLibrary({ artworks, catalog, notes, picks, housePortraits = [], base = BASE }) {
   const prepared = Boolean(catalog && catalog.version === 1 && catalog.files);
   const usable = prepared ? catalog.files : {};
   const byKey = {};
@@ -101,11 +106,24 @@ export function buildLibrary({ artworks, catalog, notes, picks, base = BASE }) {
   };
   KNOWN.forEach(add);
 
-  for (const row of artworks) {
-    const folder = describeFolder(row.category);
-    if (!Object.prototype.hasOwnProperty.call(byKey, folder.key)) add(folder);
+  const entryOf = (row) => {
     const raw = rawKey(row.src, base);
-    const entry = Object.prototype.hasOwnProperty.call(usable, raw) ? usable[raw] : null;
+    return Object.prototype.hasOwnProperty.call(usable, raw) ? usable[raw] : null;
+  };
+  // The "houses" folder holds both kinds. A folder with either name says which a picture is, and
+  // otherwise the list does.
+  const inFolder = (name) =>
+    new Set(artworks.filter((row) => normalized(row.category) === name).map((row) => entryOf(row)?.hash));
+  const namedMisc = inFolder('miscellaneous');
+  const namedHouses = inFolder('house portraits');
+  const isHouse = (hash) => !namedMisc.has(hash) && (namedHouses.has(hash) || housePortraits.includes(hash));
+
+  for (const row of artworks) {
+    const raw = rawKey(row.src, base);
+    const entry = entryOf(row);
+    const moved = entry && normalized(row.category) === 'houses' && isHouse(entry.hash);
+    const folder = describeFolder(moved ? 'house portraits' : row.category);
+    if (!Object.prototype.hasOwnProperty.call(byKey, folder.key)) add(folder);
     const identity = entry ? entry.hash : raw;
     if (seen[folder.key].has(identity)) continue; // the same file twice
     seen[folder.key].add(identity);
@@ -117,7 +135,7 @@ export function buildLibrary({ artworks, catalog, notes, picks, base = BASE }) {
   // Animals, cars and the rest first, then any new folders, then abstract art.
   const extras = Object.values(byKey).filter((c) => !KNOWN.some((k) => k.key === c.key));
   const collections = [
-    ...['animals', 'cars', 'houses'].map((key) => byKey[key]),
+    ...['animals', 'cars', 'house-portraits', 'houses'].map((key) => byKey[key]),
     ...extras,
     ...['abstract', 'canvas'].map((key) => byKey[key]),
   ];
@@ -145,7 +163,6 @@ export function buildLibrary({ artworks, catalog, notes, picks, base = BASE }) {
     ),
     cars: first(find(picks.cars), byKey.cars.works.slice(0, 1)),
     landscapes: find(picks.landscapes),
-    about: find(picks.about),
     paint: find(picks.paint).filter((work) => work.detail),
   };
   return { prepared, collections, byKey, picks: chosen };

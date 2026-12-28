@@ -18,6 +18,7 @@ import Contact from './pages/Contact';
 import Artwork from './pages/Artwork';
 import AnimalPortraits from './pages/AnimalPortraits';
 import CarPortraits from './pages/CarPortraits';
+import HousePortraits from './pages/HousePortraits';
 import ArtworkMisc from './pages/ArtworkMisc';
 import AbstractArt from './pages/AbstractArt';
 import AbstractArtGallery from './pages/AbstractArtGallery';
@@ -32,6 +33,7 @@ const TITLES = {
   '/artwork': 'Artwork',
   '/artwork/animal-portraits': 'Animal Portraits',
   '/artwork/car-portraits': 'Car Portraits',
+  '/artwork/house-portraits': 'House Portraits',
   '/artwork/miscellaneous': 'Miscellaneous',
   '/abstract-art': 'Abstract Art',
   '/abstract-art/gallery': 'Abstract Gallery',
@@ -146,6 +148,7 @@ function Shell() {
           <Route path="/artwork" element={<Artwork />} />
           <Route path="/artwork/animal-portraits" element={<AnimalPortraits />} />
           <Route path="/artwork/car-portraits" element={<CarPortraits />} />
+          <Route path="/artwork/house-portraits" element={<HousePortraits />} />
           <Route path="/artwork/miscellaneous" element={<ArtworkMisc />} />
           <Route path="/abstract-art" element={<AbstractArt />} />
           <Route path="/abstract-art/gallery" element={<AbstractArtGallery />} />

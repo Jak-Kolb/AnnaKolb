@@ -13,7 +13,7 @@ jest.mock('./data/artworks', () => {
       title: `IMG_${i}`,
       category,
     }));
-  return { __esModule: true, default: [...rows('animals', 14), ...rows('cars', 2), ...rows('street_art', 1)] };
+  return { __esModule: true, default: [...rows('animals', 14), ...rows('cars', 2), ...rows('House Portraits', 1), ...rows('houses', 1), ...rows('street_art', 1)] };
 });
 
 const digest = (category, i) => `${category.charCodeAt(0).toString(16)}${String(i).padStart(2, '0')}`.repeat(16);
@@ -36,6 +36,8 @@ function catalog() {
   };
   add('animals', 14, { paintSide: 'right', gutter: [587, 592] });
   add('cars', 2, null);
+  add('House Portraits', 1, null);
+  add('houses', 1, null);
   add('street_art', 1, null);
   return { version: 1, files };
 }
@@ -64,6 +66,7 @@ test.each([
   ['/artwork', 'Artwork'],
   ['/artwork/animal-portraits', 'Animal Portraits'],
   ['/artwork/car-portraits', 'Car Portraits'],
+  ['/artwork/house-portraits', 'House Portraits'],
   ['/artwork/miscellaneous', 'Miscellaneous'],
   ['/abstract-art', 'Abstract Art'],
   ['/abstract-art/gallery', 'Gallery'],
@@ -155,6 +158,7 @@ test('the menu lists every page and gives focus back', async () => {
     '/artwork',
     '/artwork/animal-portraits',
     '/artwork/car-portraits',
+    '/artwork/house-portraits',
     '/artwork/miscellaneous',
     '/abstract-art',
     '/abstract-art/gallery',
@@ -180,4 +184,45 @@ test('a direct link is kept, not called gone, when the catalog cannot be loaded'
   await visit(`/artwork/car-portraits${address}`);
   expect(await screen.findByText(/can’t be opened right now/)).toBeInTheDocument();
   expect(window.location.search).toBe(address);
+});
+
+test('an empty group is left out of the menu and the index', async () => {
+  const rows = jest.requireMock('./data/artworks').default;
+  const index = rows.findIndex((row) => row.category === 'House Portraits');
+  const [removed] = rows.splice(index, 1);
+  try {
+    await visit('/artwork');
+    await main().findByRole('link', { name: /^Miscellaneous/ });
+    expect(main().queryByRole('link', { name: /^House Portraits/ })).not.toBeInTheDocument();
+    userEvent.click(screen.getByRole('button', { name: 'Menu' }));
+    const menu = within(screen.getByRole('dialog', { name: 'Menu' }));
+    expect(menu.queryByRole('link', { name: 'House Portraits' })).not.toBeInTheDocument();
+    expect(menu.getByRole('link', { name: 'Miscellaneous' })).toBeInTheDocument();
+  } finally {
+    rows.splice(index, 0, removed);
+  }
+});
+
+test('About shows Anna, whole, and says where she studies', async () => {
+  await visit('/about');
+  const photo = main().getByRole('img', { name: 'Anna Kolb smiling beside a fountain, one arm raised to her hair.' });
+  expect(photo).toHaveAttribute('src', '/anna-kolb.webp');
+  expect(main().getByText(/and I attend Hope College!/)).toBeInTheDocument();
+  expect(main().getAllByRole('img')).toHaveLength(1);
+});
+
+test('Home opens on the photograph and the painting together, on a phone too', async () => {
+  window.matchMedia = () => ({ matches: true, addEventListener() {}, removeEventListener() {} });
+  try {
+    await visit('/');
+    const opening = await screen.findByRole('region', { name: 'Anna Kolb' });
+    const inside = within(opening);
+    expect(await inside.findByRole('button', { name: 'Open full work' })).toBeInTheDocument();
+    expect(inside.queryByRole('group', { name: 'Portrait view' })).not.toBeInTheDocument();
+    expect(opening.querySelectorAll('img')).toHaveLength(1);
+    expect(opening.querySelector('.is-half')).toBeNull();
+    expect(inside.getByRole('link', { name: 'Animal Portraits' })).toBeInTheDocument();
+  } finally {
+    delete window.matchMedia;
+  }
 });
