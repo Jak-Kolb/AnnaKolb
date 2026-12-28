@@ -136,9 +136,9 @@ async function assertCleanJpg(bytes, width, height) {
 test('a HEIC upload arrives as a JPG, listed under the new name with the same title', async (t) => {
   const s = site(t);
   const result = s.sync({ houses: [s.file('IMG_1.HEIC', fakeHeic(await jpeg())), s.file('IMG_2.heif', fakeHeic(await jpeg()))] });
-  assert.deepStrictEqual(s.listing(), ['houses/IMG_1.jpg', 'houses/IMG_2.jpg']);
-  assert.deepStrictEqual(result.artworks, [['houses/IMG_1.jpg', 'IMG_1'], ['houses/IMG_2.jpg', 'IMG_2']]);
-  await assertCleanJpg(s.read('houses/IMG_1.jpg'), 40, 20);
+  assert.deepStrictEqual(s.listing(), ['houses/IMG_1_id1.jpg', 'houses/IMG_2_id2.jpg']);
+  assert.deepStrictEqual(result.artworks, [['houses/IMG_1_id1.jpg', 'IMG_1'], ['houses/IMG_2_id2.jpg', 'IMG_2']]);
+  await assertCleanJpg(s.read('houses/IMG_1_id1.jpg'), 40, 20);
 });
 
 test('a JPEG named .HEIC is re-saved upright, at most 3000 px, with no metadata', async (t) => {
@@ -146,7 +146,7 @@ test('a JPEG named .HEIC is re-saved upright, at most 3000 px, with no metadata'
   const source = await phonePhoto();
   assert.ok((await sharp(source).metadata()).exif, 'the source carries metadata');
   s.sync({ houses: [s.file('IMG_3.HEIC', source)] });
-  await assertCleanJpg(s.read('houses/IMG_3.jpg'), 1500, 3000);
+  await assertCleanJpg(s.read('houses/IMG_3_id1.jpg'), 1500, 3000);
 });
 
 test('a HEIC named .jpg is converted too', async (t) => {
@@ -164,11 +164,11 @@ test('other pictures are saved byte for byte, whatever their names say', async (
   assert.ok(s.read('animals/a.PNG').equals(photo) && s.read('animals/b.jpg').equals(photo) && s.read('animals/c.png').equals(png));
 });
 
-test('X.HEIC beside X.jpg keeps both, each with its drive ID', async (t) => {
+test('X.HEIC beside X.jpg keeps both, and the JPG keeps its name', async (t) => {
   const s = site(t);
   const result = s.sync({ houses: [s.file('X.HEIC', fakeHeic(await jpeg(10, 10))), s.file('X.jpg', await jpeg(30, 30))] });
-  assert.deepStrictEqual(s.listing(), ['houses/X_id1.jpg', 'houses/X_id2.jpg']);
-  assert.deepStrictEqual(result.artworks, [['houses/X_id1.jpg', 'X'], ['houses/X_id2.jpg', 'X']]);
+  assert.deepStrictEqual(s.listing(), ['houses/X.jpg', 'houses/X_id1.jpg']);
+  assert.deepStrictEqual(result.artworks, [['houses/X_id1.jpg', 'X'], ['houses/X.jpg', 'X']]);
   assert.strictEqual((await sharp(s.read('houses/X_id1.jpg')).metadata()).width, 10);
 });
 
@@ -181,8 +181,8 @@ test('X.HEIC beside X.JPG does not differ from it by capitals alone', async (t) 
 test('a name with spaces in a folder with spaces', async (t) => {
   const s = site(t);
   const result = s.sync({ 'House Portraits': [s.file('my new house.HEIC', fakeHeic(await jpeg()))] });
-  assert.deepStrictEqual(result.artworks, [['house portraits/my_new_house.jpg', 'my new house']]);
-  assert.deepStrictEqual(s.listing(), ['house portraits/my_new_house.jpg']);
+  assert.deepStrictEqual(result.artworks, [['house portraits/my_new_house_id1.jpg', 'my new house']]);
+  assert.deepStrictEqual(s.listing(), ['house portraits/my_new_house_id1.jpg']);
 });
 
 test('the old .HEIC goes once its .jpg is in place, and a second run downloads nothing', async (t) => {
@@ -191,7 +191,7 @@ test('the old .HEIC goes once its .jpg is in place, and a second run downloads n
   s.local('houses/IMG_4.HEIC', bytes);
   const drive = { houses: [s.file('IMG_4.HEIC', bytes), s.file('old.PNG', await jpeg())] };
   const first = s.sync(drive);
-  assert.deepStrictEqual(s.listing(), ['houses/IMG_4.jpg', 'houses/old.PNG']);
+  assert.deepStrictEqual(s.listing(), ['houses/IMG_4_id1.jpg', 'houses/old.PNG']);
   const second = s.sync(drive);
   assert.deepStrictEqual(second.downloads, []);
   assert.strictEqual(second.list, first.list);
@@ -202,8 +202,8 @@ test('a photo removed from the drive is removed here', async (t) => {
   const keep = s.file('keep.HEIC', fakeHeic(await jpeg()));
   s.sync({ houses: [keep, s.file('gone.HEIC', fakeHeic(await jpeg()))] });
   const result = s.sync({ houses: [keep] });
-  assert.deepStrictEqual(s.listing(), ['houses/keep.jpg']);
-  assert.deepStrictEqual(result.artworks, [['houses/keep.jpg', 'keep']]);
+  assert.deepStrictEqual(s.listing(), ['houses/keep_id1.jpg']);
+  assert.deepStrictEqual(result.artworks, [['houses/keep_id1.jpg', 'keep']]);
 });
 
 test('one bad photo is skipped and tried again, and the rest still sync', async (t) => {
@@ -218,8 +218,8 @@ test('one bad photo is skipped and tried again, and the rest still sync', async 
     ],
   };
   const first = s.sync(drive);
-  assert.deepStrictEqual(s.listing(), ['houses/good.jpg']);
-  assert.deepStrictEqual(first.artworks, [['houses/good.jpg', 'good']]);
+  assert.deepStrictEqual(s.listing(), ['houses/good_id5.jpg']);
+  assert.deepStrictEqual(first.artworks, [['houses/good_id5.jpg', 'good']]);
   assert.deepStrictEqual(s.sync(drive).downloads, ['id1', 'id2', 'id3', 'id4']);
 });
 
@@ -237,7 +237,7 @@ test('a photo cut short is not published with its bottom missing', async (t) => 
   const whole = Buffer.concat([ftyp('heic'), box('mdat', inside), Buffer.from('trailing bytes some phones add')]);
   const cut = Buffer.concat([ftyp('heic'), box('mdat', inside, inside.length + 5000)]);
   s.sync({ houses: [s.file('cut.HEIC', cut), s.file('whole.HEIC', whole)] });
-  assert.deepStrictEqual(s.listing(), ['houses/whole.jpg']);
+  assert.deepStrictEqual(s.listing(), ['houses/whole_id2.jpg']);
 });
 
 test('a photo that fails keeps its older copy and its place in the list', async (t) => {
@@ -255,8 +255,66 @@ test('a failed photo does not borrow the picture of another with the same name',
   const other = await jpeg();
   s.local('houses/X.jpg', other);
   const result = s.sync({ houses: [s.file('X.HEIC', brokenHeic()), s.file('X.jpg', other)] });
+  assert.deepStrictEqual(s.listing(), ['houses/X.jpg']);
+  assert.deepStrictEqual(result.artworks, [['houses/X.jpg', 'X']]);
+});
+
+const width = async (s, relative) => (await sharp(s.read(relative)).metadata()).width;
+
+test('a JPG added beside a converted HEIC never takes its picture, even when a download fails', async (t) => {
+  const s = site(t);
+  const phone = s.file('X.HEIC', fakeHeic(await jpeg(10, 10)));
+  s.sync({ houses: [phone] });
+  const other = s.file('X.jpg', await jpeg(30, 30), { breaks: true });
+  const result = s.sync({ houses: [phone, other] });
+  assert.deepStrictEqual(result.artworks, [['houses/X_id1.jpg', 'X']]);
+  assert.strictEqual(await width(s, 'houses/X_id1.jpg'), 10);
+  s.sync({ houses: [{ ...other, breaks: false }] });
+  assert.deepStrictEqual(s.listing(), ['houses/X.jpg']);
+  assert.strictEqual(await width(s, 'houses/X.jpg'), 30);
+});
+
+test('a HEIC that replaces a removed JPG of the same name shows the new picture', async (t) => {
+  const s = site(t);
+  s.sync({ houses: [s.file('X.jpg', await phonePhoto())] });
+  s.sync({ houses: [s.file('X.HEIC', fakeHeic(await jpeg(10, 10)))] });
   assert.deepStrictEqual(s.listing(), ['houses/X_id2.jpg']);
-  assert.deepStrictEqual(result.artworks, [['houses/X_id2.jpg', 'X']]);
+  await assertCleanJpg(s.read('houses/X_id2.jpg'), 10, 10);
+});
+
+test('a HEIC an earlier sync saved under a .jpg name is converted, once', async (t) => {
+  const s = site(t);
+  const bytes = fakeHeic(await jpeg());
+  s.local('cars/car.jpg', bytes);
+  const drive = { cars: [s.file('car.jpg', bytes)] };
+  s.sync(drive);
+  await assertCleanJpg(s.read('cars/car.jpg'), 40, 20);
+  assert.deepStrictEqual(s.sync(drive).downloads, []);
+});
+
+test('such a copy stays listed if converting it fails', async (t) => {
+  const s = site(t);
+  s.local('cars/car.jpg', brokenHeic());
+  const result = s.sync({ cars: [s.file('car.jpg', brokenHeic())] });
+  assert.deepStrictEqual(result.artworks, [['cars/car.jpg', 'car']]);
+  assert.ok(s.read('cars/car.jpg').equals(brokenHeic()));
+});
+
+test('a name that already looks like a converted one is not shared', async (t) => {
+  const s = site(t);
+  const result = s.sync({ houses: [s.file('X.HEIC', fakeHeic(await jpeg(10, 10))), s.file('X_id1.jpg', await jpeg(30, 30))] });
+  assert.deepStrictEqual(s.listing(), ['houses/X_id1.jpg', 'houses/X_id1_id1.jpg']);
+  assert.strictEqual(result.artworks.length, 2);
+  assert.strictEqual(await width(s, 'houses/X_id1.jpg'), 30);
+  assert.strictEqual(await width(s, 'houses/X_id1_id1.jpg'), 10);
+});
+
+test('a new file that fails does not take the picture of an older one with its name', async (t) => {
+  const s = site(t);
+  const first = s.file('X.jpg', await jpeg(30, 30));
+  s.sync({ houses: [first] });
+  const result = s.sync({ houses: [first, s.file('X.jpg', await jpeg(10, 10), { breaks: true })] });
+  assert.deepStrictEqual(result.artworks, [['houses/X_id1.jpg', 'X']]);
 });
 
 test('the colour profile of a phone photo is applied, not dropped', async () => {
@@ -291,12 +349,12 @@ test('a real phone photo comes out upright and looks like its preview', { skip: 
   const s = site(t);
   const bytes = fs.readFileSync(path.join(houses, real));
   s.sync({ houses: [s.file('real.HEIC', bytes)] });
-  const meta = await sharp(s.read('houses/real.jpg')).metadata();
+  const meta = await sharp(s.read('houses/real_id1.jpg')).metadata();
   assert.strictEqual(Math.max(meta.width, meta.height), 3000);
   assert.strictEqual(meta.exif, undefined);
   const hash = require('node:crypto').createHash('sha256').update(bytes).digest('hex');
   const small = (input) => sharp(input).resize(96, 96, { fit: 'fill' }).removeAlpha().raw().toBuffer();
-  const [made, wanted] = await Promise.all([small(s.read('houses/real.jpg')), small(path.join(previews, `${hash}.jpg`))]);
+  const [made, wanted] = await Promise.all([small(s.read('houses/real_id1.jpg')), small(path.join(previews, `${hash}.jpg`))]);
   const difference = made.reduce((sum, v, i) => sum + Math.abs(v - wanted[i]), 0) / made.length;
   assert.ok(difference < 5, `differs from the preview by ${difference}`);
 });

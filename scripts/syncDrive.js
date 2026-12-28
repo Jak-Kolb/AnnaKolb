@@ -5,7 +5,7 @@ const path = require("path");
 const axios = require("axios");
 const os = require("os");
 const { pipeline } = require("stream/promises");
-const { isHeic, jpgName, toJpg } = require("./heicToJpg");
+const { isHeic, isHeicFile, jpgName, toJpg } = require("./heicToJpg");
 
 // Load service account credentials
 // const credentials = require("../anna-kolb-art.json");
@@ -102,25 +102,55 @@ async function savePicture(file, destPath) {
       await toJpg(ready, jpg);
       ready = jpg;
     }
-    await fs.move(ready, destPath);
+    await fs.move(ready, destPath, { overwrite: true });
   } finally {
     await fs.remove(workDir);
   }
 }
 
-// The copy an earlier run saved for this Drive file, if there is one. A plain name that belongs to
-// another file in the folder is not this file's copy.
-function olderCopy(categoryDir, file, files) {
+// The name each file in a folder is saved under, decided before anything is written. A converted
+// photo always carries its Drive ID, so it is never mistaken for another file's picture.
+function planNames(files) {
+  const counts = new Map();
+  for (const file of files) {
+    const saved = sanitizeFileName(file.name);
+    counts.set(saved, (counts.get(saved) || 0) + 1);
+  }
+  const needsId = (saved) => jpgName(saved) !== saved || counts.get(saved) > 1;
+  // Files that keep their own names come first; a name with an ID must not land on one of them.
+  const taken = new Set(
+    [...counts.keys()].filter((saved) => !needsId(saved)).map((saved) => saved.toLowerCase())
+  );
+
+  return new Map(
+    files.map((file) => {
+      const saved = sanitizeFileName(file.name);
+      if (!needsId(saved)) return [file, saved];
+
+      // If this filename is shared by multiple Drive files, append the Drive ID
+      // to ALL of them so the name is stable regardless of API return order
+      let name = withId(jpgName(saved), file.id);
+      while (taken.has(name.toLowerCase())) name = withId(name, file.id);
+      taken.add(name.toLowerCase());
+      if (counts.get(saved) > 1) {
+        console.log(
+          `Name collision: using "${name}" for Drive file "${file.name}" (${file.id})`
+        );
+      }
+      return [file, name];
+    })
+  );
+}
+
+// The copy an earlier run saved for this Drive file, if there is one. A name without the Drive ID
+// counts only when no other file in the folder has it, so two files never share a copy.
+function olderCopy(categoryDir, name, file, files) {
   const saved = sanitizeFileName(file.name);
-  const others = new Set(
-    files.filter((other) => other !== file).map((other) => sanitizeFileName(other.name))
-  );
-  const plain = [jpgName(saved), saved].filter(
-    (name) => name === saved || !others.has(name)
-  );
-  return [withId(jpgName(saved), file.id), withId(saved, file.id), ...plain].find(
-    (name) => fs.existsSync(path.join(categoryDir, name))
-  );
+  const candidates = [name, withId(saved, file.id)];
+  if (files.filter((other) => sanitizeFileName(other.name) === saved).length === 1) {
+    candidates.push(saved);
+  }
+  return candidates.find((candidate) => fs.existsSync(path.join(categoryDir, candidate)));
 }
 
 // Completely rebuild the artworks.js file with the current images
@@ -191,40 +221,17 @@ async function syncDriveToLocal() {
       const files = await listFilesInFolder(folder.id);
       console.log(`Found ${files.length} images in category ${categoryName}`);
 
-      // Pre-scan: find all filenames that appear more than once in this folder
-      const filenameCounts = new Map();
-      // The same, ignoring capitals, for names we change: IMG.jpg and IMG.JPG are one file on a Mac.
-      const looseCounts = new Map();
-      for (const file of files) {
-        const sanitized = jpgName(sanitizeFileName(file.name));
-        filenameCounts.set(sanitized, (filenameCounts.get(sanitized) || 0) + 1);
-        const loose = sanitized.toLowerCase();
-        looseCounts.set(loose, (looseCounts.get(loose) || 0) + 1);
-      }
+      const names = planNames(files);
 
       // Download each file if it doesn't exist locally
       for (const file of files) {
-        // Sanitize the filename to replace spaces with underscores. Phone photos are saved as JPG.
-        const original = sanitizeFileName(file.name);
-        let sanitizedFilename = jpgName(original);
-
-        // If this filename is shared by multiple Drive files, append the Drive ID
-        // to ALL of them so the name is stable regardless of API return order
-        const shared =
-          filenameCounts.get(sanitizedFilename) > 1 ||
-          (sanitizedFilename !== original &&
-            looseCounts.get(sanitizedFilename.toLowerCase()) > 1);
-        if (shared) {
-          sanitizedFilename = withId(sanitizedFilename, file.id);
-          console.log(
-            `Name collision: using "${sanitizedFilename}" for Drive file "${file.name}" (${file.id})`
-          );
-        }
+        let sanitizedFilename = names.get(file);
 
         const localFilePath = path.join(categoryDir, sanitizedFilename);
 
-        // Check if the file already exists locally (by Drive ID marker or exact match)
-        if (!fs.existsSync(localFilePath)) {
+        // Check if the file already exists locally (by Drive ID marker or exact match).
+        // A HEIC that an earlier sync saved as it came is fetched again and converted.
+        if (!fs.existsSync(localFilePath) || isHeicFile(localFilePath)) {
           console.log(
             `Downloading ${file.name} to ${categoryName} as ${sanitizedFilename}...`
           );
@@ -235,7 +242,7 @@ async function syncDriveToLocal() {
             console.error(
               `Skipping "${file.name}" in ${categoryName}: ${error.message}`
             );
-            sanitizedFilename = olderCopy(categoryDir, file, files);
+            sanitizedFilename = olderCopy(categoryDir, sanitizedFilename, file, files);
             if (!sanitizedFilename) continue;
             console.log(`Keeping the older copy, ${sanitizedFilename}`);
           }

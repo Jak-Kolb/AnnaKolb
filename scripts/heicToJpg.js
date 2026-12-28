@@ -13,6 +13,17 @@ function isHeic(bytes) {
   return HEIC_BRANDS.includes(brands.slice(0, 4)) && !brands.includes("avif");
 }
 
+// The same, for a file already on disk.
+function isHeicFile(file) {
+  const start = Buffer.alloc(256);
+  const handle = fs.openSync(file, "r");
+  try {
+    return isHeic(start.subarray(0, fs.readSync(handle, start, 0, start.length, 0)));
+  } finally {
+    fs.closeSync(handle);
+  }
+}
+
 // A HEIC cut short still "decodes", with green blocks where the rest should be. Each of its main
 // sections says how long it is, so a missing end shows. Other bytes after them are ignored.
 function isCutShort(bytes) {
@@ -56,4 +67,4 @@ async function toJpg(from, to) {
     .toFile(to);
 }
 
-module.exports = { isHeic, jpgName, withProfile, toJpg };
+module.exports = { isHeic, isHeicFile, jpgName, withProfile, toJpg };
