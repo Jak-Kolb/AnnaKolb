@@ -1025,6 +1025,108 @@ const artworks = [
     src: process.env.PUBLIC_URL + "/imgs/animals/IMG_0418_1Eo7bpL90Sm24CG1C7EMb_xhNsls14iiA.jpg",
     title: "IMG_0418",
     category: "animals",
+  },
+  {
+    id: 172,
+    src: process.env.PUBLIC_URL + "/imgs/animals/IMG_1800.PNG",
+    title: "IMG_1800",
+    category: "animals",
+  },
+  {
+    id: 173,
+    src: process.env.PUBLIC_URL + "/imgs/house portraits/IMG_1814.PNG",
+    title: "IMG_1814",
+    category: "house portraits",
+  },
+  {
+    id: 174,
+    src: process.env.PUBLIC_URL + "/imgs/house portraits/IMG_1807.PNG",
+    title: "IMG_1807",
+    category: "house portraits",
+  },
+  {
+    id: 175,
+    src: process.env.PUBLIC_URL + "/imgs/house portraits/IMG_1806.PNG",
+    title: "IMG_1806",
+    category: "house portraits",
+  },
+  {
+    id: 176,
+    src: process.env.PUBLIC_URL + "/imgs/house portraits/IMG_1822.PNG",
+    title: "IMG_1822",
+    category: "house portraits",
+  },
+  {
+    id: 177,
+    src: process.env.PUBLIC_URL + "/imgs/house portraits/IMG_1818.PNG",
+    title: "IMG_1818",
+    category: "house portraits",
+  },
+  {
+    id: 178,
+    src: process.env.PUBLIC_URL + "/imgs/house portraits/IMG_1819.PNG",
+    title: "IMG_1819",
+    category: "house portraits",
+  },
+  {
+    id: 179,
+    src: process.env.PUBLIC_URL + "/imgs/house portraits/IMG_1811.PNG",
+    title: "IMG_1811",
+    category: "house portraits",
+  },
+  {
+    id: 180,
+    src: process.env.PUBLIC_URL + "/imgs/house portraits/IMG_1812.PNG",
+    title: "IMG_1812",
+    category: "house portraits",
+  },
+  {
+    id: 181,
+    src: process.env.PUBLIC_URL + "/imgs/house portraits/IMG_1815.PNG",
+    title: "IMG_1815",
+    category: "house portraits",
+  },
+  {
+    id: 182,
+    src: process.env.PUBLIC_URL + "/imgs/house portraits/IMG_1813.PNG",
+    title: "IMG_1813",
+    category: "house portraits",
+  },
+  {
+    id: 183,
+    src: process.env.PUBLIC_URL + "/imgs/house portraits/IMG_1816.PNG",
+    title: "IMG_1816",
+    category: "house portraits",
+  },
+  {
+    id: 184,
+    src: process.env.PUBLIC_URL + "/imgs/house portraits/IMG_1803.PNG",
+    title: "IMG_1803",
+    category: "house portraits",
+  },
+  {
+    id: 185,
+    src: process.env.PUBLIC_URL + "/imgs/house portraits/IMG_1820.PNG",
+    title: "IMG_1820",
+    category: "house portraits",
+  },
+  {
+    id: 186,
+    src: process.env.PUBLIC_URL + "/imgs/house portraits/IMG_1808.PNG",
+    title: "IMG_1808",
+    category: "house portraits",
+  },
+  {
+    id: 187,
+    src: process.env.PUBLIC_URL + "/imgs/house portraits/IMG_1821.PNG",
+    title: "IMG_1821",
+    category: "house portraits",
+  },
+  {
+    id: 188,
+    src: process.env.PUBLIC_URL + "/imgs/house portraits/IMG_1810.PNG",
+    title: "IMG_1810",
+    category: "house portraits",
   }];
 
 export default artworks;
